@@ -558,14 +558,16 @@
             </div>
         </header>
 
+        <!-- Thanh menu phân quyền: Admin thấy tab Admin + Tiêu hủy tất cả; Người dùng thường chỉ thấy nút tiêu hủy nhật ký cá nhân -->
         <nav class="nav-bar">
             <button id="nav-write" class="nav-btn active" onclick="switchTab('tab-write', this)">✍️ Tạo nhật ký</button>
-            <button id="nav-admin" class="nav-btn" onclick="switchTab('tab-admin', this)">
+            <button id="nav-admin" class="nav-btn hidden" onclick="switchTab('tab-admin', this)">
                 🛡️ Admin <span id="admin-notif-badge" class="badge-count hidden">0</span>
             </button>
             <button class="nav-btn" onclick="switchTab('tab-security', this)">🔐 Sao lưu</button>
             <button class="nav-btn" onclick="switchTab('tab-theme', this)">🎨 Giao diện</button>
-            <button class="nav-btn danger-outline" onclick="destroyAllData()">🔥 Tiêu hủy tất cả</button>
+            <button id="btn-destroy-mine" class="nav-btn danger-outline" onclick="destroyMyEntries()">🗑️ Tiêu hủy nhật ký của tôi</button>
+            <button id="btn-destroy-all" class="nav-btn danger-outline hidden" onclick="destroyAllData()">🔥 Tiêu hủy tất cả</button>
         </nav>
 
         <!-- TAB 1: TẠO NHẬT KÝ MỚI -->
@@ -593,7 +595,7 @@
             <button class="btn-primary" onclick="addEntry()">Lưu vào không gian chung</button>
         </section>
 
-        <!-- TAB 2: KHU VỰC ADMIN -->
+        <!-- TAB 2: KHU VỰC ADMIN (Chỉ dành riêng cho tài khoản Admin) -->
         <section id="tab-admin" class="card tab-panel hidden">
             <h2>Trung tâm quản trị Admin</h2>
 
@@ -610,7 +612,7 @@
             <!-- 1. Quản lý tài khoản -->
             <div id="admin-sub-manage" class="admin-sub-panel">
                 <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 10px;">
-                    Quản lý danh sách tài khoản, xóa tài khoản (bao gồm Tài khoản 1 &amp; 2 nếu muốn người dùng tự đăng ký mới), khóa/mở khóa và duyệt yêu cầu mở khóa.
+                    Quản lý danh sách tài khoản, xóa tài khoản, khóa/mở khóa và duyệt yêu cầu mở khóa.
                 </p>
                 <div id="admin-manage-list"></div>
                 <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 16px 0;">
@@ -713,7 +715,7 @@
            KHỞI TẠO DỮ LIỆU & CẤU HÌNH HỆ THỐNG ADMIN + TÀI KHOẢN
            ================================================================= */
         const STORAGE_KEY = 'diary_two_souls_data_v1';
-        const CONFIG_KEY = 'diary_two_souls_config_v4';
+        const CONFIG_KEY = 'diary_two_souls_config_v5';
         const MAX_FAILED_ATTEMPTS = 3;
 
         function hashSecret(str) {
@@ -807,6 +809,28 @@
         function persistData() {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
             localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+        }
+
+        function isCurrentUserAdmin() {
+            return Boolean(activeSessionAcc && config.accounts[activeSessionAcc]?.isAdmin);
+        }
+
+        function applyPermissionsUI() {
+            const adminUser = isCurrentUserAdmin();
+            const adminNavBtn = document.getElementById('nav-admin');
+            const destroyAllBtn = document.getElementById('btn-destroy-all');
+            const destroyMineBtn = document.getElementById('btn-destroy-mine');
+
+            adminNavBtn.classList.toggle('hidden', !adminUser);
+            destroyAllBtn.classList.toggle('hidden', !adminUser);
+            destroyMineBtn.classList.toggle('hidden', adminUser);
+
+            // Nếu đang ở tab Admin mà không phải Admin thì tự chuyển về tab Tạo nhật ký
+            const adminPanel = document.getElementById('tab-admin');
+            if (!adminUser && !adminPanel.classList.contains('hidden')) {
+                const writeBtn = document.getElementById('nav-write');
+                switchTab('tab-write', writeBtn);
+            }
         }
 
         function cipherText(text, key) {
@@ -944,8 +968,11 @@
                 document.getElementById('main-app').classList.remove('hidden');
 
                 updateRoleBadge();
+                applyPermissionsUI();
                 updateAdminNotificationBadge();
-                renderAdminAllPanels();
+                if (isCurrentUserAdmin()) {
+                    renderAdminAllPanels();
+                }
                 renderEntries();
             } else {
                 acc.failedAttempts += 1;
@@ -974,7 +1001,7 @@
             config.accounts[newId] = {
                 id: newId,
                 name: name,
-                roleLabel: 'Người dùng mới đăng ký',
+                roleLabel: 'Người dùng cá nhân',
                 isAdmin: false,
                 status: 'pending',
                 verified: false,
@@ -1056,6 +1083,7 @@
            CHỨC NĂNG ADMIN: THÔNG BÁO & 5 LỰA CHỌN QUẢN LÝ
            ================================================================= */
         function updateAdminNotificationBadge() {
+            if (!isCurrentUserAdmin()) return;
             const pendingRegs = Object.values(config.accounts).filter(a => a.status === 'pending').length;
             const pendingUnlocks = config.unlockRequests.filter(r => r.status === 'pending').length;
             const total = pendingRegs + pendingUnlocks;
@@ -1069,6 +1097,7 @@
         }
 
         function switchAdminSubTab(subKey, btn) {
+            if (!isCurrentUserAdmin()) return;
             document.querySelectorAll('.admin-sub-panel').forEach(p => p.classList.add('hidden'));
             document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
             document.getElementById(`admin-sub-${subKey}`).classList.remove('hidden');
@@ -1077,6 +1106,7 @@
         }
 
         function renderAdminAllPanels() {
+            if (!isCurrentUserAdmin()) return;
             const pendingRegs = Object.values(config.accounts).filter(a => a.status === 'pending');
             const pendingUnlocks = config.unlockRequests.filter(r => r.status === 'pending');
 
@@ -1086,7 +1116,7 @@
                 <strong>Thông báo Admin:</strong> Có <strong>${pendingRegs.length}</strong> tài khoản đăng ký mới chờ phê duyệt và <strong>${pendingUnlocks.length}</strong> yêu cầu mở khóa.
             `;
 
-            // 1. Quản lý tài khoản (cho phép xóa mọi tài khoản trừ 'admin')
+            // 1. Quản lý tài khoản
             const manageBox = document.getElementById('admin-manage-list');
             manageBox.innerHTML = Object.values(config.accounts).map(acc => {
                 const lockBadge = acc.locked
@@ -1168,7 +1198,7 @@
         }
 
         function adminToggleLock(accId, lockState) {
-            if (!config.accounts[accId]) return;
+            if (!isCurrentUserAdmin() || !config.accounts[accId]) return;
             config.accounts[accId].locked = lockState;
             if (!lockState) config.accounts[accId].failedAttempts = 0;
             persistData();
@@ -1178,14 +1208,10 @@
         }
 
         function adminDeleteAccount(accId) {
-            if (accId === 'admin') return;
+            if (!isCurrentUserAdmin() || accId === 'admin') return;
             const targetName = config.accounts[accId]?.name || accId;
             if (!confirm(`Xóa vĩnh viễn tài khoản "${targetName}"?`)) return;
             delete config.accounts[accId];
-            if (activeSessionAcc === accId) {
-                logoutApp();
-                return;
-            }
             persistData();
             populateAccountSelects();
             updateAdminNotificationBadge();
@@ -1193,14 +1219,14 @@
         }
 
         function adminToggleVerify(accId) {
-            if (!config.accounts[accId]) return;
+            if (!isCurrentUserAdmin() || !config.accounts[accId]) return;
             config.accounts[accId].verified = !config.accounts[accId].verified;
             persistData();
             renderAdminAllPanels();
         }
 
         function adminApproveAccount(accId, decision) {
-            if (!config.accounts[accId]) return;
+            if (!isCurrentUserAdmin() || !config.accounts[accId]) return;
             config.accounts[accId].status = decision;
             if (decision === 'approved') {
                 config.accounts[accId].verified = true;
@@ -1214,6 +1240,7 @@
         }
 
         function decideUnlockRequest(reqId, approved) {
+            if (!isCurrentUserAdmin()) return;
             const req = config.unlockRequests.find(r => r.id === reqId);
             if (!req) return;
             if (approved) {
@@ -1241,6 +1268,7 @@
         }
 
         function saveTuneAccount() {
+            if (!isCurrentUserAdmin()) return;
             const accId = document.getElementById('tune-acc-select').value;
             const acc = config.accounts[accId];
             if (!acc) return;
@@ -1262,6 +1290,7 @@
         }
 
         function savePinForAccount() {
+            if (!isCurrentUserAdmin()) return;
             const accId = document.getElementById('pin-acc-select').value;
             const newPin = document.getElementById('pin-acc-new').value.trim();
             if (!newPin) {
@@ -1278,9 +1307,10 @@
         }
 
         /* =================================================================
-           ĐIỀU HƯỚNG, NHẬT KÝ & TIỆN ÍCH
+           ĐIỀU HƯỚNG, NHẬT KÝ & TIÊU HỦY PHÂN QUYỀN
            ================================================================= */
         function switchTab(tabId, btn) {
+            if (tabId === 'tab-admin' && !isCurrentUserAdmin()) return;
             document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
             document.getElementById(tabId).classList.remove('hidden');
@@ -1322,7 +1352,7 @@
                     id: Date.now(),
                     title: title || 'Những dòng không tên',
                     content: content,
-                    authorRole: activeSessionAcc || 'admin',
+                    authorRole: activeSessionAcc,
                     date: new Date().toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }),
                     empathy: parseInt(empathy),
                     attachment: attachmentData,
@@ -1357,7 +1387,7 @@
             const entry = entries.find(e => e.id === entryId);
             if (entry) {
                 entry.replies.push({
-                    authorRole: activeSessionAcc || 'admin',
+                    authorRole: activeSessionAcc,
                     text: text,
                     date: new Date().toLocaleDateString('vi-VN')
                 });
@@ -1375,7 +1405,14 @@
             }
         }
 
+        // Xóa từng bài: chỉ tác giả bài viết hoặc Admin mới được xóa
         function destroySingleEntry(entryId) {
+            const target = entries.find(e => e.id === entryId);
+            if (!target) return;
+            if (!isCurrentUserAdmin() && target.authorRole !== activeSessionAcc) {
+                alert('Bạn chỉ có thể tiêu hủy trang nhật ký do chính mình tạo.');
+                return;
+            }
             if (confirm('Tiêu hủy vĩnh viễn trang nhật ký này?')) {
                 entries = entries.filter(e => e.id !== entryId);
                 persistData();
@@ -1383,14 +1420,35 @@
             }
         }
 
+        // Người dùng thường chỉ tiêu hủy nhật ký do chính mình viết
+        function destroyMyEntries() {
+            if (!activeSessionAcc) return;
+            const mineCount = entries.filter(e => e.authorRole === activeSessionAcc).length;
+            if (mineCount === 0) {
+                alert('Bạn chưa có trang nhật ký cá nhân nào để tiêu hủy.');
+                return;
+            }
+            if (confirm(`Tiêu hủy ${mineCount} trang nhật ký của riêng bạn? Nhật ký của người khác và tài khoản sẽ được giữ nguyên.`)) {
+                entries = entries.filter(e => e.authorRole !== activeSessionAcc);
+                persistData();
+                renderEntries();
+                alert('Đã tiêu hủy nhật ký cá nhân của bạn.');
+            }
+        }
+
+        // Chỉ Admin mới được tiêu hủy toàn bộ
         function destroyAllData() {
-            if (confirm('CẢNH BÁO TIÊU HỦY: Toàn bộ nhật ký, tài khoản và thiết lập sẽ bị xóa sạch khỏi trình duyệt. Bạn chắc chắn chứ?')) {
+            if (!isCurrentUserAdmin()) {
+                alert('Chỉ tài khoản Admin mới có quyền tiêu hủy tất cả.');
+                return;
+            }
+            if (confirm('CẢNH BÁO ADMIN: Tiêu hủy toàn bộ nhật ký, tài khoản và thiết lập hệ thống?')) {
                 localStorage.removeItem(STORAGE_KEY);
                 localStorage.removeItem(CONFIG_KEY);
                 entries = [];
                 config = createDefaultConfig();
                 logoutApp();
-                alert('Đã tiêu hủy toàn bộ dữ liệu an toàn.');
+                alert('Đã tiêu hủy toàn bộ dữ liệu hệ thống.');
             }
         }
 
@@ -1403,6 +1461,7 @@
 
             list.innerHTML = entries.map(entry => {
                 const authorName = config.accounts[entry.authorRole]?.name || entry.authorRole;
+                const canDelete = isCurrentUserAdmin() || entry.authorRole === activeSessionAcc;
                 let attachmentHTML = '';
                 if (entry.attachment) {
                     if (entry.attachment.type.startsWith('image/')) {
@@ -1429,7 +1488,10 @@
                                 <div class="entry-title">${escapeHTML(entry.title)}</div>
                                 <div class="entry-meta">Viết bởi <strong>${escapeHTML(authorName)}</strong> • ${entry.date}</div>
                             </div>
-                            <button class="nav-btn danger-outline btn-sm" onclick="destroySingleEntry(${entry.id})">🔥 Tiêu hủy</button>
+                            ${canDelete
+                                ? `<button class="nav-btn danger-outline btn-sm" onclick="destroySingleEntry(${entry.id})" title="Tiêu hủy trang này">🔥 Tiêu hủy</button>`
+                                : ''
+                            }
                         </div>
 
                         <div class="entry-content">${escapeHTML(entry.content)}</div>
@@ -1491,12 +1553,13 @@
                     const parsed = JSON.parse(decrypted);
                     if (parsed.entries) {
                         entries = parsed.entries;
-                        if (parsed.config && parsed.config.accounts) {
+                        if (parsed.config && parsed.config.accounts && isCurrentUserAdmin()) {
                             config = { ...createDefaultConfig(), ...parsed.config };
                         }
                         persistData();
                         populateAccountSelects();
                         updateRoleBadge();
+                        applyPermissionsUI();
                         renderEntries();
                         alert('Đã nạp thành công dữ liệu nhật ký!');
                     }
