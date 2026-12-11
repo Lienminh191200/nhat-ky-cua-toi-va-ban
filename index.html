@@ -9,20 +9,21 @@
            1. BIẾN MÀU SẮC & GIAO DIỆN (Tông xanh nhạt dịu nhẹ, tối giản)
            ================================================================= */
         :root {
-            --bg-main: #f2f8fa;          /* Nền tổng thể xanh băng cực nhạt */
-            --bg-card: #ffffff;          /* Nền thẻ bài viết trắng sạch */
-            --bg-secondary: #e3f1f5;     /* Nền phụ cho khu vực người thứ 2 */
-            --primary: #4a90a4;          /* Xanh dương dịu chủ đạo */
-            --primary-hover: #367385;    /* Màu khi di chuột */
-            --text-main: #2c3e50;        /* Màu chữ chính dễ đọc */
-            --text-muted: #6c7a89;       /* Màu chữ phụ */
-            --border-color: #d5e6ec;     /* Viền mảnh tinh tế */
-            --danger: #d9534f;           /* Màu cảnh báo tiêu hủy */
-            --radius: 14px;              /* Độ bo góc mặc định */
-            --font-size-base: 16px;      /* Cỡ chữ cơ bản */
+            --bg-main: #f2f8fa;
+            --bg-card: #ffffff;
+            --bg-secondary: #e3f1f5;
+            --primary: #4a90a4;
+            --primary-hover: #367385;
+            --text-main: #2c3e50;
+            --text-muted: #6c7a89;
+            --border-color: #d5e6ec;
+            --danger: #d9534f;
+            --success: #2e8b57;
+            --warning: #b9770e;
+            --radius: 14px;
+            --font-size-base: 16px;
         }
 
-        /* Chế độ xanh bạc hà dịu mắt (Tùy chọn trong cài đặt) */
         body.theme-mint {
             --bg-main: #f1f8f6;
             --bg-secondary: #e0f0eb;
@@ -78,7 +79,6 @@
             font-size: 0.95rem;
         }
 
-        /* Thanh điều hướng các chức năng */
         .nav-bar {
             display: flex;
             flex-wrap: wrap;
@@ -187,6 +187,28 @@
             background: var(--primary-hover);
         }
 
+        .btn-success {
+            background: var(--success);
+            color: #fff;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
         .btn-sm {
             padding: 6px 12px;
             font-size: 0.82rem;
@@ -220,7 +242,6 @@
             margin: 12px 0;
         }
 
-        /* Đính kèm hình ảnh / tệp */
         .entry-attachment {
             margin: 12px 0;
             padding: 10px;
@@ -237,7 +258,6 @@
             margin-top: 6px;
         }
 
-        /* Thanh mức độ thấu hiểu */
         .empathy-bar {
             display: flex;
             align-items: center;
@@ -255,7 +275,6 @@
             cursor: pointer;
         }
 
-        /* Khu vực người thứ 2 viết thêm (Tầng ý nghĩa thứ 2) */
         .second-person-box {
             background: var(--bg-secondary);
             border-left: 3px solid var(--primary);
@@ -285,11 +304,11 @@
         }
 
         /* =================================================================
-           5. MÀN HÌNH KHÓA MÃ HÓA & BẢNG ĐIỀU KHIỂN ẨN
+           5. MÀN HÌNH ĐĂNG NHẬP BẮT BUỘC & MỤC GIÚP ĐỠ MỞ KHÓA
            ================================================================= */
         .hidden { display: none !important; }
 
-        #lock-screen {
+        #auth-screen {
             position: fixed;
             inset: 0;
             background: var(--bg-main);
@@ -297,21 +316,86 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            padding: 16px;
+            overflow-y: auto;
         }
 
-        .lock-box {
+        .auth-box {
             background: var(--bg-card);
-            padding: 30px;
+            padding: 26px;
             border-radius: var(--radius);
             border: 1px solid var(--border-color);
-            max-width: 380px;
+            max-width: 440px;
             width: 100%;
-            text-align: center;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
         }
 
-        /* Tối ưu hiển thị cho điện thoại nhỏ */
+        .auth-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .auth-tab-btn {
+            flex: 1;
+            padding: 9px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-main);
+            color: var(--text-main);
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .auth-tab-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .status-alert {
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            margin-bottom: 12px;
+        }
+
+        .status-error {
+            background: #fdecea;
+            color: var(--danger);
+            border: 1px solid #f5c6cb;
+        }
+
+        .status-locked {
+            background: #fff4e5;
+            color: var(--warning);
+            border: 1px solid #f5cba7;
+        }
+
+        .status-ok {
+            background: #eafaf1;
+            color: var(--success);
+            border: 1px solid #abebc6;
+        }
+
+        .recovery-card {
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .hint-box {
+            margin-top: 14px;
+            padding: 10px 12px;
+            background: var(--bg-main);
+            border-radius: 10px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
         @media (max-width: 600px) {
             header h1 { font-size: 1.3rem; }
             .card { padding: 16px; }
@@ -323,42 +407,102 @@
 <body>
 
     <!-- =================================================================
-         MÀN HÌNH KHÓA MÃ HÓA (Chỉ hiện khi người dùng bật mã hóa PIN)
+         MÀN HÌNH ĐĂNG NHẬP & MỤC GIÚP ĐỠ (Bắt buộc mỗi lần mở trang)
          ================================================================= -->
-    <div id="lock-screen" class="hidden">
-        <div class="lock-box">
-            <h2 style="color: var(--primary); margin-bottom: 8px;">🔒 Nhật ký đã mã hóa</h2>
-            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 16px;">
-                Nhập mã PIN của riêng bạn và tôi để giải mã nội dung.
+    <div id="auth-screen">
+        <div class="auth-box">
+            <h2 style="color: var(--primary); margin-bottom: 4px; text-align: center;">🔐 Đăng nhập nhật ký</h2>
+            <p style="font-size: 0.88rem; color: var(--text-muted); text-align: center; margin-bottom: 16px;">
+                Chọn tài khoản, nhập mật khẩu và mã PIN cá nhân. Sai 3 lần sẽ khóa tài khoản.
             </p>
-            <input type="password" id="unlock-pin-input" placeholder="Nhập mã PIN..." style="text-align: center; margin-bottom: 12px;">
-            <button class="btn-primary" style="width: 100%;" onclick="unlockApp()">Mở khóa</button>
-            <p id="lock-error" style="color: var(--danger); font-size: 0.85rem; margin-top: 8px;"></p>
+
+            <div class="auth-tabs">
+                <button id="auth-tab-login" class="auth-tab-btn active" onclick="switchAuthTab('login')">Đăng nhập</button>
+                <button id="auth-tab-help" class="auth-tab-btn" onclick="switchAuthTab('help')">Giúp đỡ mở khóa</button>
+            </div>
+
+            <!-- KHU VỰC ĐĂNG NHẬP -->
+            <div id="auth-panel-login">
+                <div class="form-group">
+                    <label>Chọn tài khoản</label>
+                    <select id="login-account-select" onchange="refreshLoginStatusBanner()">
+                        <option value="acc1">Tài khoản 1 (Tôi)</option>
+                        <option value="acc2">Tài khoản 2 (Người tri kỷ)</option>
+                    </select>
+                </div>
+
+                <div id="login-status-banner" class="hidden"></div>
+
+                <div class="form-group">
+                    <label>Mật khẩu tài khoản</label>
+                    <input type="password" id="login-password-input" placeholder="Nhập mật khẩu...">
+                </div>
+
+                <div class="form-group">
+                    <label>Mã PIN cá nhân</label>
+                    <input type="password" id="login-pin-input" inputmode="numeric" placeholder="Nhập mã PIN cá nhân...">
+                </div>
+
+                <button class="btn-primary" style="width: 100%;" onclick="handleLogin()">Đăng nhập vào nhật ký</button>
+
+                <div class="hint-box">
+                    <strong>Mặc định ban đầu:</strong><br>
+                    • Tài khoản 1: MK <code>123456</code> • PIN <code>1111</code><br>
+                    • Tài khoản 2: MK <code>654321</code> • PIN <code>2222</code><br>
+                    <em>(Nên đổi lại ngay trong mục Tài khoản &amp; Vai trò sau khi vào).</em>
+                </div>
+            </div>
+
+            <!-- KHU VỰC GIÚP ĐỠ (Gửi yêu cầu khi bị khóa sau 3 lần sai) -->
+            <div id="auth-panel-help" class="hidden">
+                <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 12px;">
+                    Nếu tài khoản bị khóa do nhập sai 3 lần, hãy gửi yêu cầu mở khóa. Tài khoản còn lại sẽ duyệt mở khóa sau khi đăng nhập.
+                </p>
+
+                <div class="form-group">
+                    <label>Tài khoản đang bị khóa cần mở lại</label>
+                    <select id="help-target-account">
+                        <option value="acc1">Tài khoản 1 (Tôi)</option>
+                        <option value="acc2">Tài khoản 2 (Người tri kỷ)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Lời nhắn / Lý do gửi cho tài khoản kia</label>
+                    <textarea id="help-reason-input" style="min-height: 75px;" placeholder="Ví dụ: Mình lỡ nhập sai PIN 3 lần, mở khóa giúp mình nhé..."></textarea>
+                </div>
+
+                <button class="btn-primary" style="width: 100%; margin-bottom: 14px;" onclick="submitUnlockRequest()">Gửi yêu cầu mở khóa</button>
+                <div id="help-feedback" style="font-size: 0.86rem; margin-bottom: 10px;"></div>
+
+                <label>Trạng thái các yêu cầu đã gửi</label>
+                <div id="help-requests-list"></div>
+            </div>
         </div>
     </div>
 
-    <div class="container">
-        <!-- HEADER CHÍNH -->
+    <!-- =================================================================
+         ỨNG DỤNG CHÍNH (Chỉ hiển thị khi đã đăng nhập thành công)
+         ================================================================= -->
+    <div id="main-app" class="container hidden">
         <header>
             <h1 id="display-site-title">Nhật ký đời thường của riêng bạn và tôi</h1>
             <p class="tagline" id="display-tagline">"Một người nội tâm luôn cần một người sẻ chia và thấu hiểu"</p>
             <div style="margin-top: 12px; font-size: 0.85rem; color: var(--primary); font-weight: 500;">
-                Đang viết dưới góc nhìn: <span id="current-role-badge">Tôi (Người viết chính)</span>
+                Đang đăng nhập: <span id="current-role-badge"></span>
+                <button class="nav-btn btn-sm" style="margin-left: 8px;" onclick="logoutApp()">Đăng xuất</button>
             </div>
         </header>
 
-        <!-- THANH MENU CHỨC NĂNG -->
         <nav class="nav-bar">
             <button class="nav-btn active" onclick="switchTab('tab-write', this)">✍️ Tạo nhật ký</button>
-            <button class="nav-btn" onclick="switchTab('tab-account', this)">👤 Tài khoản & Vai trò</button>
-            <button class="nav-btn" onclick="switchTab('tab-security', this)">🔐 Mã hóa & Tùy chỉnh</button>
+            <button class="nav-btn" onclick="switchTab('tab-account', this)">👤 Tài khoản &amp; Duyệt mở khóa</button>
+            <button class="nav-btn" onclick="switchTab('tab-security', this)">🔐 Sao lưu &amp; Tùy chỉnh</button>
             <button class="nav-btn" onclick="switchTab('tab-theme', this)">🎨 Giao diện</button>
             <button class="nav-btn danger-outline" onclick="destroyAllData()">🔥 Tiêu hủy tất cả</button>
         </nav>
 
-        <!-- =================================================================
-             TAB 1: TẠO NHẬT KÝ MỚI
-             ================================================================= -->
+        <!-- TAB 1: TẠO NHẬT KÝ MỚI -->
         <section id="tab-write" class="card tab-panel">
             <h2>
                 <span>Viết trang nhật ký mới</span>
@@ -383,47 +527,53 @@
             <button class="btn-primary" onclick="addEntry()">Lưu vào không gian chung</button>
         </section>
 
-        <!-- =================================================================
-             TAB 2: THIẾT LẬP TÀI KHOẢN & CHUYỂN ĐỔI NGƯỜI THỨ 2
-             ================================================================= -->
+        <!-- TAB 2: THIẾT LẬP 2 TÀI KHOẢN, MẬT KHẨU, PIN & DUYỆT MỞ KHÓA -->
         <section id="tab-account" class="card tab-panel hidden">
-            <h2>Thiết lập tài khoản & Vai trò đọc/viết</h2>
-            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 14px;">
-                Chuyển đổi vai trò khi bạn đưa trang này cho "người thứ 2" xem và viết thêm suy nghĩ của họ.
+            <h2>Quản lý 2 tài khoản, mật khẩu &amp; mã PIN</h2>
+
+            <div class="form-group">
+                <label>Tên hiển thị Tài khoản 1 (Người viết chính)</label>
+                <input type="text" id="acc1-name">
+            </div>
+            <div class="form-group">
+                <label>Mật khẩu Tài khoản 1 (để trống nếu giữ nguyên)</label>
+                <input type="password" id="acc1-pass" placeholder="Mật khẩu mới cho Tài khoản 1...">
+            </div>
+            <div class="form-group">
+                <label>Mã PIN cá nhân Tài khoản 1 (để trống nếu giữ nguyên)</label>
+                <input type="password" id="acc1-pin" inputmode="numeric" placeholder="Mã PIN mới cho Tài khoản 1...">
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 16px 0;">
+
+            <div class="form-group">
+                <label>Tên hiển thị Tài khoản 2 (Người thứ 2 sẻ chia)</label>
+                <input type="text" id="acc2-name">
+            </div>
+            <div class="form-group">
+                <label>Mật khẩu Tài khoản 2 (để trống nếu giữ nguyên)</label>
+                <input type="password" id="acc2-pass" placeholder="Mật khẩu mới cho Tài khoản 2...">
+            </div>
+            <div class="form-group">
+                <label>Mã PIN cá nhân Tài khoản 2 (để trống nếu giữ nguyên)</label>
+                <input type="password" id="acc2-pin" inputmode="numeric" placeholder="Mã PIN mới cho Tài khoản 2...">
+            </div>
+
+            <button class="btn-primary" onclick="saveAccountsConfig()">Lưu thông tin 2 tài khoản</button>
+
+            <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 20px 0;">
+
+            <h2>Yêu cầu mở khóa từ mục Giúp đỡ</h2>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 10px;">
+                Khi một tài khoản bị khóa (sai 3 lần) và gửi yêu cầu, tài khoản kia sẽ duyệt mở khóa tại đây.
             </p>
-            <div class="form-group">
-                <label>Tên của "Tôi" (Người tạo nhật ký)</label>
-                <input type="text" id="name-user1" value="Tôi">
-            </div>
-            <div class="form-group">
-                <label>Tên của "Bạn" (Người thứ 2 sẻ chia)</label>
-                <input type="text" id="name-user2" value="Người tri kỷ">
-            </div>
-            <div class="form-group">
-                <label>Chọn người đang sử dụng hiện tại</label>
-                <select id="active-role">
-                    <option value="user1">Tôi (Người viết chính)</option>
-                    <option value="user2">Bạn (Người thứ 2 vào xem & viết thêm)</option>
-                </select>
-            </div>
-            <button class="btn-primary" onclick="saveAccountSettings()">Cập nhật tài khoản</button>
+            <div id="admin-unlock-requests"></div>
         </section>
 
-        <!-- =================================================================
-             TAB 3: MÃ HÓA DỮ LIỆU & TÙY CHỈNH SAO LƯU
-             ================================================================= -->
+        <!-- TAB 3: SAO LƯU & TÙY CHỈNH -->
         <section id="tab-security" class="card tab-panel hidden">
-            <h2>Mã hóa dữ liệu & Tùy chỉnh</h2>
-            <div class="form-group">
-                <label>Đặt mã PIN khóa nhật ký (Để trống nếu muốn tắt khóa)</label>
-                <input type="password" id="set-pin-input" placeholder="Nhập 4-6 số bí mật...">
-            </div>
-            <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px;">
-                <button class="btn-primary" onclick="savePin()">Lưu mã PIN & Mã hóa</button>
-                <button class="nav-btn" onclick="lockNow()">🔒 Khóa màn hình ngay</button>
-            </div>
-            <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 16px 0;">
-            <label>Tùy chỉnh dữ liệu (Xuất tệp mã hóa để gửi cho người thứ 2)</label>
+            <h2>Sao lưu &amp; Tùy chỉnh dữ liệu</h2>
+            <label>Xuất hoặc nạp bản sao lưu (.json)</label>
             <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px;">
                 <button class="nav-btn" onclick="exportData()">⬇️ Tải bản sao lưu (.json)</button>
                 <button class="nav-btn" onclick="document.getElementById('import-file').click()">⬆️ Nạp bản sao lưu</button>
@@ -431,9 +581,7 @@
             </div>
         </section>
 
-        <!-- =================================================================
-             TAB 4: CÀI ĐẶT GIAO DIỆN
-             ================================================================= -->
+        <!-- TAB 4: CÀI ĐẶT GIAO DIỆN -->
         <section id="tab-theme" class="card tab-panel hidden">
             <h2>Cài đặt giao diện dịu mắt</h2>
             <div class="form-group">
@@ -458,43 +606,60 @@
             </div>
         </section>
 
-        <!-- =================================================================
-             DANH SÁCH CÁC TRANG NHẬT KÝ (HIỂN THỊ NHIỀU TẦNG Ý NGHĨ)
-             ================================================================= -->
+        <!-- DANH SÁCH CÁC TRANG NHẬT KÝ -->
         <div id="entries-list"></div>
     </div>
 
     <script>
         /* =================================================================
-           KHỞI TẠO DỮ LIỆU MẪU & TRẠNG THÁI LƯU TRỮ (LOCALSTORAGE)
+           KHỞI TẠO DỮ LIỆU & CẤU HÌNH 2 TÀI KHOẢN (LOCALSTORAGE)
            ================================================================= */
         const STORAGE_KEY = 'diary_two_souls_data_v1';
-        const CONFIG_KEY = 'diary_two_souls_config_v1';
+        const CONFIG_KEY = 'diary_two_souls_config_v2';
+        const MAX_FAILED_ATTEMPTS = 3;
 
-        // Cấu hình mặc định
-        let config = JSON.parse(localStorage.getItem(CONFIG_KEY)) || {
-            user1: 'Tôi',
-            user2: 'Người tri kỷ',
-            activeRole: 'user1',
-            pin: '',
-            theme: 'default',
-            fontSize: '16px',
-            tagline: 'Một người nội tâm luôn cần một người sẻ chia và thấu hiểu'
-        };
+        function createDefaultConfig() {
+            return {
+                accounts: {
+                    acc1: {
+                        id: 'acc1',
+                        name: 'Tôi (Tài khoản 1)',
+                        password: hashSecret('123456'),
+                        pin: hashSecret('1111'),
+                        failedAttempts: 0,
+                        locked: false
+                    },
+                    acc2: {
+                        id: 'acc2',
+                        name: 'Người tri kỷ (Tài khoản 2)',
+                        password: hashSecret('654321'),
+                        pin: hashSecret('2222'),
+                        failedAttempts: 0,
+                        locked: false
+                    }
+                },
+                unlockRequests: [], // { id, targetAcc, reason, status: 'pending'|'approved'|'rejected', createdAt }
+                theme: 'default',
+                fontSize: '16px',
+                tagline: 'Một người nội tâm luôn cần một người sẻ chia và thấu hiểu'
+            };
+        }
 
-        // Dữ liệu nhật ký mẫu ban đầu
+        let config = loadConfig();
+        let activeSessionAcc = null; // Chỉ giữ trong phiên đăng nhập hiện tại (bắt buộc đăng nhập lại khi mở mới)
+
         let entries = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [
             {
                 id: Date.now(),
                 title: 'Trang đầu tiên: Gửi người sẽ đọc những dòng này',
                 content: 'Một người nội tâm luôn cần một người sẻ chia và thấu hiểu.\nCó những suy nghĩ nếu chỉ giữ cho riêng mình thì quá nặng, nhưng nói ra thành lời lại sợ người khác không hiểu hết. Nên mình tạo góc nhỏ màu xanh này — nơi mình viết tầng ý nghĩ thứ nhất, và để dành khoảng trống bên dưới cho bạn viết tiếp tầng ý nghĩ thứ hai.',
-                authorRole: 'user1',
+                authorRole: 'acc1',
                 date: new Date().toLocaleDateString('vi-VN'),
                 empathy: 90,
                 attachment: null,
                 replies: [
                     {
-                        authorRole: 'user2',
+                        authorRole: 'acc2',
                         text: 'Mình đã đọc hết từng chữ rồi. Đừng giữ một mình nữa nhé, bất cứ khi nào cần, cứ viết vào đây, mình luôn ở tầng ý nghĩ thứ hai để lắng nghe bạn.',
                         date: new Date().toLocaleDateString('vi-VN')
                     }
@@ -502,9 +667,22 @@
             }
         ];
 
-        /* =================================================================
-           HÀM MÃ HÓA / GIẢI MÃ CƠ BẢN (XOR + BASE64 BẢO VỆ DỮ LIỆU)
-           ================================================================= */
+        function loadConfig() {
+            const saved = JSON.parse(localStorage.getItem(CONFIG_KEY));
+            if (!saved || !saved.accounts) return createDefaultConfig();
+            return { ...createDefaultConfig(), ...saved };
+        }
+
+        // Băm chuỗi đơn giản để không lưu mật khẩu/PIN dạng chữ thô trực tiếp
+        function hashSecret(str) {
+            let h = 2166136261;
+            for (let i = 0; i < str.length; i++) {
+                h ^= str.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return (h >>> 0).toString(16);
+        }
+
         function cipherText(text, key) {
             if (!key) return text;
             let result = '';
@@ -529,6 +707,205 @@
         }
 
         /* =================================================================
+           ĐĂNG NHẬP, GIỚI HẠN 3 LẦN SAI, KHÓA & MỤC GIÚP ĐỠ
+           ================================================================= */
+        function switchAuthTab(mode) {
+            const isLogin = mode === 'login';
+            document.getElementById('auth-tab-login').classList.toggle('active', isLogin);
+            document.getElementById('auth-tab-help').classList.toggle('active', !isLogin);
+            document.getElementById('auth-panel-login').classList.toggle('hidden', !isLogin);
+            document.getElementById('auth-panel-help').classList.toggle('hidden', isLogin);
+            if (!isLogin) renderHelpRequestsList();
+        }
+
+        function syncAccountSelectLabels() {
+            const n1 = config.accounts.acc1.name;
+            const n2 = config.accounts.acc2.name;
+
+            const loginSel = document.getElementById('login-account-select');
+            loginSel.options[0].text = n1;
+            loginSel.options[1].text = n2;
+
+            const helpSel = document.getElementById('help-target-account');
+            helpSel.options[0].text = n1;
+            helpSel.options[1].text = n2;
+        }
+
+        function refreshLoginStatusBanner() {
+            const accId = document.getElementById('login-account-select').value;
+            const acc = config.accounts[accId];
+            const banner = document.getElementById('login-status-banner');
+            banner.classList.remove('hidden', 'status-error', 'status-locked');
+
+            if (acc.locked) {
+                banner.classList.add('status-locked');
+                banner.innerHTML = `<strong>Tài khoản đã bị khóa</strong> do nhập sai ${MAX_FAILED_ATTEMPTS} lần. Hãy sang mục <strong>Giúp đỡ mở khóa</strong> để gửi yêu cầu cho tài khoản còn lại.`;
+            } else if (acc.failedAttempts > 0) {
+                const left = MAX_FAILED_ATTEMPTS - acc.failedAttempts;
+                banner.classList.add('status-error');
+                banner.innerHTML = `Đã nhập sai ${acc.failedAttempts}/${MAX_FAILED_ATTEMPTS} lần. Còn <strong>${left} lần thử</strong> trước khi bị khóa tài khoản.`;
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+
+        function handleLogin() {
+            const accId = document.getElementById('login-account-select').value;
+            const pass = document.getElementById('login-password-input').value;
+            const pin = document.getElementById('login-pin-input').value;
+            const acc = config.accounts[accId];
+
+            if (acc.locked) {
+                refreshLoginStatusBanner();
+                return;
+            }
+
+            if (!pass || !pin) {
+                alert('Vui lòng nhập đầy đủ cả Mật khẩu và Mã PIN cá nhân.');
+                return;
+            }
+
+            const isValid = (hashSecret(pass) === acc.password) && (hashSecret(pin) === acc.pin);
+
+            if (isValid) {
+                acc.failedAttempts = 0;
+                persistData();
+                activeSessionAcc = accId;
+
+                document.getElementById('login-password-input').value = '';
+                document.getElementById('login-pin-input').value = '';
+                document.getElementById('auth-screen').classList.add('hidden');
+                document.getElementById('main-app').classList.remove('hidden');
+
+                updateRoleBadge();
+                syncAccountFormFields();
+                renderAdminUnlockRequests();
+                renderEntries();
+            } else {
+                acc.failedAttempts += 1;
+                if (acc.failedAttempts >= MAX_FAILED_ATTEMPTS) {
+                    acc.locked = true;
+                }
+                persistData();
+                refreshLoginStatusBanner();
+                document.getElementById('login-password-input').value = '';
+                document.getElementById('login-pin-input').value = '';
+            }
+        }
+
+        function logoutApp() {
+            activeSessionAcc = null;
+            document.getElementById('main-app').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+            switchAuthTab('login');
+            refreshLoginStatusBanner();
+        }
+
+        function submitUnlockRequest() {
+            const targetAcc = document.getElementById('help-target-account').value;
+            const reason = document.getElementById('help-reason-input').value.trim();
+            const feedback = document.getElementById('help-feedback');
+
+            if (!config.accounts[targetAcc].locked) {
+                feedback.innerHTML = `<span style="color: var(--warning);">Tài khoản này hiện chưa bị khóa, bạn có thể đăng nhập trực tiếp.</span>`;
+                return;
+            }
+
+            const existingPending = config.unlockRequests.find(r => r.targetAcc === targetAcc && r.status === 'pending');
+            if (existingPending) {
+                feedback.innerHTML = `<span style="color: var(--primary);">Đã có yêu cầu đang chờ tài khoản kia duyệt.</span>`;
+                return;
+            }
+
+            config.unlockRequests.unshift({
+                id: Date.now(),
+                targetAcc: targetAcc,
+                reason: reason || 'Yêu cầu mở khóa tài khoản sau khi nhập sai 3 lần.',
+                status: 'pending',
+                createdAt: new Date().toLocaleString('vi-VN')
+            });
+
+            persistData();
+            document.getElementById('help-reason-input').value = '';
+            feedback.innerHTML = `<span style="color: var(--success);">Đã gửi yêu cầu mở khóa! Vui lòng nhờ tài khoản còn lại đăng nhập và duyệt.</span>`;
+            renderHelpRequestsList();
+        }
+
+        function renderHelpRequestsList() {
+            const box = document.getElementById('help-requests-list');
+            if (config.unlockRequests.length === 0) {
+                box.innerHTML = `<div style="font-size: 0.85rem; color: var(--text-muted);">Chưa có yêu cầu mở khóa nào.</div>`;
+                return;
+            }
+
+            box.innerHTML = config.unlockRequests.slice(0, 5).map(req => {
+                const targetName = config.accounts[req.targetAcc].name;
+                const statusText = req.status === 'pending'
+                    ? '⏳ Chờ tài khoản kia duyệt'
+                    : (req.status === 'approved' ? '✅ Đã mở khóa' : '❌ Đã từ chối');
+                return `
+                    <div class="recovery-card">
+                        <div style="font-size: 0.85rem; font-weight: 600;">${escapeHTML(targetName)} — ${statusText}</div>
+                        <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">${escapeHTML(req.reason)}</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">${req.createdAt}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Chỉ tài khoản KHÁC tài khoản đang bị khóa mới được duyệt mở khóa cho tài khoản đó
+        function renderAdminUnlockRequests() {
+            const box = document.getElementById('admin-unlock-requests');
+            const pendingList = config.unlockRequests.filter(r => r.status === 'pending');
+
+            if (pendingList.length === 0) {
+                box.innerHTML = `<div style="font-size: 0.88rem; color: var(--text-muted);">Hiện không có yêu cầu mở khóa nào đang chờ duyệt.</div>`;
+                return;
+            }
+
+            box.innerHTML = pendingList.map(req => {
+                const targetName = config.accounts[req.targetAcc].name;
+                const canApprove = activeSessionAcc && activeSessionAcc !== req.targetAcc;
+                return `
+                    <div class="recovery-card">
+                        <div style="font-weight: 600; font-size: 0.92rem;">Yêu cầu mở khóa: ${escapeHTML(targetName)}</div>
+                        <div style="font-size: 0.86rem; margin: 6px 0;">Lý do: ${escapeHTML(req.reason)}</div>
+                        <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 8px;">Gửi lúc: ${req.createdAt}</div>
+                        ${canApprove
+                            ? `<div style="display:flex; gap:8px;">
+                                   <button class="btn-success" onclick="decideUnlockRequest(${req.id}, true)">Chấp nhận mở khóa</button>
+                                   <button class="btn-danger" onclick="decideUnlockRequest(${req.id}, false)">Từ chối</button>
+                               </div>`
+                            : `<div style="font-size: 0.82rem; color: var(--warning);">Cần đăng nhập bằng tài khoản còn lại để duyệt yêu cầu này.</div>`
+                        }
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function decideUnlockRequest(reqId, approved) {
+            const req = config.unlockRequests.find(r => r.id === reqId);
+            if (!req) return;
+            if (activeSessionAcc === req.targetAcc) {
+                alert('Tài khoản đang bị khóa không thể tự duyệt mở khóa cho chính mình.');
+                return;
+            }
+
+            if (approved) {
+                req.status = 'approved';
+                config.accounts[req.targetAcc].locked = false;
+                config.accounts[req.targetAcc].failedAttempts = 0;
+            } else {
+                req.status = 'rejected';
+            }
+
+            persistData();
+            syncAccountSelectLabels();
+            refreshLoginStatusBanner();
+            renderAdminUnlockRequests();
+        }
+
+        /* =================================================================
            ĐIỀU KHIỂN GIAO DIỆN & CÁC TAB
            ================================================================= */
         function switchTab(tabId, btn) {
@@ -536,34 +913,33 @@
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
             document.getElementById(tabId).classList.remove('hidden');
             btn.classList.add('active');
+            if (tabId === 'tab-account') renderAdminUnlockRequests();
+        }
+
+        function syncAccountFormFields() {
+            document.getElementById('acc1-name').value = config.accounts.acc1.name;
+            document.getElementById('acc2-name').value = config.accounts.acc2.name;
+            document.getElementById('acc1-pass').value = '';
+            document.getElementById('acc1-pin').value = '';
+            document.getElementById('acc2-pass').value = '';
+            document.getElementById('acc2-pin').value = '';
         }
 
         function initApp() {
             document.getElementById('today-date').innerText = new Date().toLocaleDateString('vi-VN');
-            document.getElementById('name-user1').value = config.user1;
-            document.getElementById('name-user2').value = config.user2;
-            document.getElementById('active-role').value = config.activeRole;
             document.getElementById('theme-select').value = config.theme;
             document.getElementById('font-size-select').value = config.fontSize;
             document.getElementById('custom-tagline-input').value = config.tagline;
             document.getElementById('display-tagline').innerText = `"${config.tagline}"`;
 
+            syncAccountSelectLabels();
             applyTheme(false);
-            updateRoleBadge();
-
-            // Nếu đã cài mã PIN thì khóa màn hình khi mở trang
-            if (config.pin) {
-                document.getElementById('lock-screen').classList.remove('hidden');
-            } else {
-                renderEntries();
-            }
+            refreshLoginStatusBanner();
         }
 
         function updateRoleBadge() {
             const badge = document.getElementById('current-role-badge');
-            badge.innerText = config.activeRole === 'user1'
-                ? `${config.user1} (Người viết chính)`
-                : `${config.user2} (Người thứ 2 sẻ chia)`;
+            badge.innerText = activeSessionAcc ? config.accounts[activeSessionAcc].name : '';
         }
 
         /* =================================================================
@@ -585,7 +961,7 @@
                     id: Date.now(),
                     title: title || 'Những dòng không tên',
                     content: content,
-                    authorRole: config.activeRole,
+                    authorRole: activeSessionAcc || 'acc1',
                     date: new Date().toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }),
                     empathy: parseInt(empathy),
                     attachment: attachmentData,
@@ -596,13 +972,11 @@
                 persistData();
                 renderEntries();
 
-                // Xóa trắng ô nhập
                 document.getElementById('entry-title').value = '';
                 document.getElementById('entry-content').value = '';
                 fileInput.value = '';
             };
 
-            // Xử lý đính kèm tệp tin nếu có
             if (fileInput.files && fileInput.files[0]) {
                 const file = fileInput.files[0];
                 if (file.size > 1.5 * 1024 * 1024) {
@@ -623,7 +997,6 @@
             }
         }
 
-        // Thêm tầng ý nghĩ thứ 2 (người thứ 2 viết nối tiếp)
         function addReply(entryId) {
             const input = document.getElementById(`reply-input-${entryId}`);
             const text = input.value.trim();
@@ -632,7 +1005,7 @@
             const entry = entries.find(e => e.id === entryId);
             if (entry) {
                 entry.replies.push({
-                    authorRole: config.activeRole,
+                    authorRole: activeSessionAcc || 'acc2',
                     text: text,
                     date: new Date().toLocaleDateString('vi-VN')
                 });
@@ -641,7 +1014,6 @@
             }
         }
 
-        // Cập nhật mức độ thấu hiểu trực tiếp trên từng bài
         function updateEmpathy(entryId, value) {
             const entry = entries.find(e => e.id === entryId);
             if (entry) {
@@ -652,7 +1024,7 @@
         }
 
         /* =================================================================
-           TIÊU HỦY NHẬT KÝ (XÓA TỪNG BÀI HOẶC XÓA SẠCH DẤU VẾT)
+           TIÊU HỦY NHẬT KÝ
            ================================================================= */
         function destroySingleEntry(entryId) {
             if (confirm('Tiêu hủy vĩnh viễn trang nhật ký này? Hành động này không thể hoàn tác.')) {
@@ -667,13 +1039,16 @@
                 localStorage.removeItem(STORAGE_KEY);
                 localStorage.removeItem(CONFIG_KEY);
                 entries = [];
-                renderEntries();
+                config = createDefaultConfig();
+                logoutApp();
+                syncAccountSelectLabels();
+                refreshLoginStatusBanner();
                 alert('Đã tiêu hủy toàn bộ dữ liệu an toàn.');
             }
         }
 
         /* =================================================================
-           HIỂN THỊ DANH SÁCH NHẬT KÝ RA MÀN HÌNH
+           HIỂN THỊ DANH SÁCH NHẬT KÝ
            ================================================================= */
         function renderEntries() {
             const list = document.getElementById('entries-list');
@@ -683,21 +1058,21 @@
             }
 
             list.innerHTML = entries.map(entry => {
-                const authorName = entry.authorRole === 'user1' ? config.user1 : config.user2;
+                const authorName = config.accounts[entry.authorRole]?.name || entry.authorRole;
                 let attachmentHTML = '';
                 if (entry.attachment) {
                     if (entry.attachment.type.startsWith('image/')) {
-                        attachmentHTML = `<div class="entry-attachment">📎 Đính kèm: ${entry.attachment.name}<img src="${entry.attachment.data}" alt="Đính kèm"></div>`;
+                        attachmentHTML = `<div class="entry-attachment">📎 Đính kèm: ${escapeHTML(entry.attachment.name)}<img src="${entry.attachment.data}" alt="Đính kèm"></div>`;
                     } else {
-                        attachmentHTML = `<div class="entry-attachment">📎 Tệp đính kèm: <a href="${entry.attachment.data}" download="${entry.attachment.name}">${entry.attachment.name}</a></div>`;
+                        attachmentHTML = `<div class="entry-attachment">📎 Tệp đính kèm: <a href="${entry.attachment.data}" download="${entry.attachment.name}">${escapeHTML(entry.attachment.name)}</a></div>`;
                     }
                 }
 
                 const repliesHTML = entry.replies.map(r => {
-                    const rName = r.authorRole === 'user1' ? config.user1 : config.user2;
+                    const rName = config.accounts[r.authorRole]?.name || r.authorRole;
                     return `
                         <div class="reply-item">
-                            <div class="reply-author">${rName} • ${r.date}</div>
+                            <div class="reply-author">${escapeHTML(rName)} • ${r.date}</div>
                             <div>${escapeHTML(r.text)}</div>
                         </div>
                     `;
@@ -716,15 +1091,13 @@
                         <div class="entry-content">${escapeHTML(entry.content)}</div>
                         ${attachmentHTML}
 
-                        <!-- Thanh đo mức độ thấu hiểu giữa 2 người -->
                         <div class="empathy-bar">
                             <span>💙 Mức độ thấu hiểu: <strong id="empathy-label-${entry.id}">${entry.empathy}%</strong></span>
                             <input type="range" min="0" max="100" value="${entry.empathy}" oninput="updateEmpathy(${entry.id}, this.value)">
                         </div>
 
-                        <!-- Tầng ý nghĩ thứ 2: Dành cho người thứ 2 xem và viết thêm -->
                         <div class="second-person-box">
-                            <h4>💭 Tầng ý nghĩ thứ hai (Góc sẻ chia & viết tiếp)</h4>
+                            <h4>💭 Tầng ý nghĩ thứ hai (Góc sẻ chia &amp; viết tiếp)</h4>
                             ${repliesHTML}
                             <div style="display: flex; gap: 8px; margin-top: 8px;">
                                 <input type="text" id="reply-input-${entry.id}" placeholder="Viết tiếp suy nghĩ của bạn vào đây...">
@@ -737,48 +1110,34 @@
         }
 
         /* =================================================================
-           CÁC HÀM LƯU CẤU HÌNH, MÃ HÓA, SAO LƯU & BẢO MẬT
+           LƯU CẤU HÌNH, SAO LƯU & TIỆN ÍCH
            ================================================================= */
         function persistData() {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
             localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
         }
 
-        function saveAccountSettings() {
-            config.user1 = document.getElementById('name-user1').value.trim() || 'Tôi';
-            config.user2 = document.getElementById('name-user2').value.trim() || 'Người tri kỷ';
-            config.activeRole = document.getElementById('active-role').value;
+        function saveAccountsConfig() {
+            const n1 = document.getElementById('acc1-name').value.trim();
+            const n2 = document.getElementById('acc2-name').value.trim();
+            const p1 = document.getElementById('acc1-pass').value;
+            const pin1 = document.getElementById('acc1-pin').value.trim();
+            const p2 = document.getElementById('acc2-pass').value;
+            const pin2 = document.getElementById('acc2-pin').value.trim();
+
+            if (n1) config.accounts.acc1.name = n1;
+            if (n2) config.accounts.acc2.name = n2;
+            if (p1) config.accounts.acc1.password = hashSecret(p1);
+            if (pin1) config.accounts.acc1.pin = hashSecret(pin1);
+            if (p2) config.accounts.acc2.password = hashSecret(p2);
+            if (pin2) config.accounts.acc2.pin = hashSecret(pin2);
+
             persistData();
             updateRoleBadge();
+            syncAccountSelectLabels();
+            syncAccountFormFields();
             renderEntries();
-            alert('Đã cập nhật thông tin tài khoản!');
-        }
-
-        function savePin() {
-            const newPin = document.getElementById('set-pin-input').value.trim();
-            config.pin = newPin;
-            persistData();
-            alert(newPin ? 'Đã thiết lập mã PIN bảo vệ nhật ký!' : 'Đã tắt khóa mã PIN.');
-        }
-
-        function lockNow() {
-            if (!config.pin) {
-                alert('Bạn chưa đặt mã PIN ở ô phía trên!');
-                return;
-            }
-            document.getElementById('lock-screen').classList.remove('hidden');
-            document.getElementById('unlock-pin-input').value = '';
-        }
-
-        function unlockApp() {
-            const input = document.getElementById('unlock-pin-input').value;
-            if (input === config.pin) {
-                document.getElementById('lock-screen').classList.add('hidden');
-                document.getElementById('lock-error').innerText = '';
-                renderEntries();
-            } else {
-                document.getElementById('lock-error').innerText = 'Mã PIN không đúng, vui lòng thử lại.';
-            }
+            alert('Đã lưu thông tin, mật khẩu và mã PIN của 2 tài khoản!');
         }
 
         function applyTheme(shouldSave = true) {
@@ -800,10 +1159,9 @@
             }
         }
 
-        // Xuất tệp dữ liệu đã mã hóa để gửi cho người thứ 2
         function exportData() {
             const raw = JSON.stringify({ config, entries });
-            const encrypted = cipherText(raw, config.pin || 'default_secret');
+            const encrypted = cipherText(raw, 'two_souls_backup_key');
             const blob = new Blob([encrypted], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -812,36 +1170,39 @@
             a.click();
         }
 
-        // Nhập tệp dữ liệu từ người thứ 2 gửi lại
         function importData(event) {
             const file = event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
             reader.onload = function(e) {
                 try {
-                    const decrypted = decipherText(e.target.result, config.pin || 'default_secret');
+                    const decrypted = decipherText(e.target.result, 'two_souls_backup_key');
                     const parsed = JSON.parse(decrypted);
                     if (parsed.entries) {
                         entries = parsed.entries;
+                        if (parsed.config && parsed.config.accounts) {
+                            config = { ...createDefaultConfig(), ...parsed.config };
+                        }
                         persistData();
+                        syncAccountSelectLabels();
+                        syncAccountFormFields();
+                        updateRoleBadge();
                         renderEntries();
                         alert('Đã nạp thành công dữ liệu nhật ký!');
                     }
                 } catch (err) {
-                    alert('Không thể giải mã tệp. Hãy đảm bảo bạn đang dùng đúng mã PIN với người gửi.');
+                    alert('Không thể đọc tệp sao lưu.');
                 }
             };
             reader.readAsText(file);
         }
 
-        // Chống chèn mã độc HTML khi hiển thị văn bản
         function escapeHTML(str) {
-            return str.replace(/[&<>'"]/g, tag => ({
+            return String(str).replace(/[&<>'"]/g, tag => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
             }[tag]));
         }
 
-        // Khởi chạy ứng dụng khi tải trang
         window.onload = initApp;
     </script>
 </body>
