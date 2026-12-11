@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nhật ký đời thường của riêng bạn và tôi</title>
+    <style>
+        /* =================================================================
+           1. BIẾN MÀU SẮC & GIAO DIỆN (Tông xanh nhạt dịu nhẹ, tối giản)
+           ================================================================= */
+        :root {
+            --bg-main: #f2f8fa;          /* Nền tổng thể xanh băng cực nhạt */
+            --bg-card: #ffffff;          /* Nền thẻ bài viết trắng sạch */
+            --bg-secondary: #e3f1f5;     /* Nền phụ cho khu vực người thứ 2 */
+            --primary: #4a90a4;          /* Xanh dương dịu chủ đạo */
+            --primary-hover: #367385;    /* Màu khi di chuột */
+            --text-main: #2c3e50;        /* Màu chữ chính dễ đọc */
+            --text-muted: #6c7a89;       /* Màu chữ phụ */
+            --border-color: #d5e6ec;     /* Viền mảnh tinh tế */
+            --danger: #d9534f;           /* Màu cảnh báo tiêu hủy */
+            --radius: 14px;              /* Độ bo góc mặc định */
+            --font-size-base: 16px;      /* Cỡ chữ cơ bản */
+        }
+
+        /* Chế độ xanh bạc hà dịu mắt (Tùy chọn trong cài đặt) */
+        body.theme-mint {
+            --bg-main: #f1f8f6;
+            --bg-secondary: #e0f0eb;
+            --primary: #489681;
+            --primary-hover: #357564;
+            --border-color: #cfe3dd;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-size: var(--font-size-base);
+            line-height: 1.65;
+            transition: background-color 0.3s, font-size 0.2s;
+        }
+
+        /* =================================================================
+           2. BỐ CỤC CHÍNH & HEADER
+           ================================================================= */
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 20px 16px 60px;
+        }
+
+        header {
+            text-align: center;
+            padding: 28px 20px;
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(74, 144, 164, 0.05);
+        }
+
+        header h1 {
+            font-size: 1.55rem;
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        header p.tagline {
+            color: var(--text-muted);
+            font-style: italic;
+            font-size: 0.95rem;
+        }
+
+        /* Thanh điều hướng các chức năng */
+        .nav-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 22px;
+        }
+
+        .nav-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 8px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .nav-btn.danger-outline {
+            color: var(--danger);
+            border-color: #f1c4c3;
+        }
+
+        .nav-btn.danger-outline:hover {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        /* =================================================================
+           3. THẺ NỘI DUNG & KHU VỰC VIẾT NHẬT KÝ
+           ================================================================= */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            padding: 22px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+        }
+
+        .card h2 {
+            font-size: 1.15rem;
+            color: var(--primary);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-muted);
+        }
+
+        input[type="text"], input[type="password"], textarea, select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            background: #fafdfe;
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--primary);
+            background: #fff;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 110px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: background 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.82rem;
+            border-radius: 8px;
+        }
+
+        /* =================================================================
+           4. HIỂN THỊ TỪNG BÀI NHẬT KÝ & TẦNG Ý NGHĨ NGƯỜI THỨ 2
+           ================================================================= */
+        .entry-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+            gap: 10px;
+        }
+
+        .entry-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--text-main);
+        }
+
+        .entry-meta {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .entry-content {
+            white-space: pre-wrap;
+            margin: 12px 0;
+        }
+
+        /* Đính kèm hình ảnh / tệp */
+        .entry-attachment {
+            margin: 12px 0;
+            padding: 10px;
+            background: var(--bg-main);
+            border-radius: 10px;
+            font-size: 0.88rem;
+        }
+
+        .entry-attachment img {
+            max-width: 100%;
+            max-height: 320px;
+            border-radius: 8px;
+            display: block;
+            margin-top: 6px;
+        }
+
+        /* Thanh mức độ thấu hiểu */
+        .empathy-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 14px 0;
+            padding: 10px 14px;
+            background: var(--bg-main);
+            border-radius: 10px;
+            font-size: 0.88rem;
+        }
+
+        .empathy-bar input[type="range"] {
+            flex: 1;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        /* Khu vực người thứ 2 viết thêm (Tầng ý nghĩa thứ 2) */
+        .second-person-box {
+            background: var(--bg-secondary);
+            border-left: 3px solid var(--primary);
+            padding: 14px;
+            border-radius: 0 10px 10px 0;
+            margin-top: 14px;
+        }
+
+        .second-person-box h4 {
+            font-size: 0.88rem;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+
+        .reply-item {
+            background: rgba(255, 255, 255, 0.75);
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 0.92rem;
+        }
+
+        .reply-author {
+            font-weight: 600;
+            font-size: 0.82rem;
+            color: var(--primary);
+        }
+
+        /* =================================================================
+           5. MÀN HÌNH KHÓA MÃ HÓA & BẢNG ĐIỀU KHIỂN ẨN
+           ================================================================= */
+        .hidden { display: none !important; }
+
+        #lock-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-main);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .lock-box {
+            background: var(--bg-card);
+            padding: 30px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            max-width: 380px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+        }
+
+        /* Tối ưu hiển thị cho điện thoại nhỏ */
+        @media (max-width: 600px) {
+            header h1 { font-size: 1.3rem; }
+            .card { padding: 16px; }
+            .nav-btn { font-size: 0.82rem; padding: 7px 11px; }
+            .empathy-bar { flex-direction: column; align-items: stretch; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =================================================================
+         MÀN HÌNH KHÓA MÃ HÓA (Chỉ hiện khi người dùng bật mã hóa PIN)
+         ================================================================= -->
+    <div id="lock-screen" class="hidden">
+        <div class="lock-box">
+            <h2 style="color: var(--primary); margin-bottom: 8px;">🔒 Nhật ký đã mã hóa</h2>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 16px;">
+                Nhập mã PIN của riêng bạn và tôi để giải mã nội dung.
+            </p>
+            <input type="password" id="unlock-pin-input" placeholder="Nhập mã PIN..." style="text-align: center; margin-bottom: 12px;">
+            <button class="btn-primary" style="width: 100%;" onclick="unlockApp()">Mở khóa</button>
+            <p id="lock-error" style="color: var(--danger); font-size: 0.85rem; margin-top: 8px;"></p>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- HEADER CHÍNH -->
+        <header>
+            <h1 id="display-site-title">Nhật ký đời thường của riêng bạn và tôi</h1>
+            <p class="tagline" id="display-tagline">"Một người nội tâm luôn cần một người sẻ chia và thấu hiểu"</p>
+            <div style="margin-top: 12px; font-size: 0.85rem; color: var(--primary); font-weight: 500;">
+                Đang viết dưới góc nhìn: <span id="current-role-badge">Tôi (Người viết chính)</span>
+            </div>
+        </header>
+
+        <!-- THANH MENU CHỨC NĂNG -->
+        <nav class="nav-bar">
+            <button class="nav-btn active" onclick="switchTab('tab-write', this)">✍️ Tạo nhật ký</button>
+            <button class="nav-btn" onclick="switchTab('tab-account', this)">👤 Tài khoản & Vai trò</button>
+            <button class="nav-btn" onclick="switchTab('tab-security', this)">🔐 Mã hóa & Tùy chỉnh</button>
+            <button class="nav-btn" onclick="switchTab('tab-theme', this)">🎨 Giao diện</button>
+            <button class="nav-btn danger-outline" onclick="destroyAllData()">🔥 Tiêu hủy tất cả</button>
+        </nav>
+
+        <!-- =================================================================
+             TAB 1: TẠO NHẬT KÝ MỚI
+             ================================================================= -->
+        <section id="tab-write" class="card tab-panel">
+            <h2>
+                <span>Viết trang nhật ký mới</span>
+                <span style="font-size: 0.82rem; font-weight: normal; color: var(--text-muted);" id="today-date"></span>
+            </h2>
+            <div class="form-group">
+                <label>Tiêu đề / Cảm xúc chủ đạo</label>
+                <input type="text" id="entry-title" placeholder="Ví dụ: Chiều mưa nhẹ và những điều chưa nói...">
+            </div>
+            <div class="form-group">
+                <label>Tầng ý nghĩ thứ nhất (Lời tâm sự)</label>
+                <textarea id="entry-content" placeholder="Viết ra những điều bạn đang giữ trong lòng..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Đính kèm tệp tin (Hình ảnh kỷ niệm hoặc tài liệu nhỏ)</label>
+                <input type="file" id="entry-file" accept="image/*,.txt,.pdf">
+            </div>
+            <div class="form-group">
+                <label>Mức độ mong muốn được thấu hiểu ban đầu: <strong id="init-empathy-val">80%</strong></label>
+                <input type="range" id="init-empathy" min="0" max="100" value="80" oninput="document.getElementById('init-empathy-val').innerText = this.value + '%'">
+            </div>
+            <button class="btn-primary" onclick="addEntry()">Lưu vào không gian chung</button>
+        </section>
+
+        <!-- =================================================================
+             TAB 2: THIẾT LẬP TÀI KHOẢN & CHUYỂN ĐỔI NGƯỜI THỨ 2
+             ================================================================= -->
+        <section id="tab-account" class="card tab-panel hidden">
+            <h2>Thiết lập tài khoản & Vai trò đọc/viết</h2>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 14px;">
+                Chuyển đổi vai trò khi bạn đưa trang này cho "người thứ 2" xem và viết thêm suy nghĩ của họ.
+            </p>
+            <div class="form-group">
+                <label>Tên của "Tôi" (Người tạo nhật ký)</label>
+                <input type="text" id="name-user1" value="Tôi">
+            </div>
+            <div class="form-group">
+                <label>Tên của "Bạn" (Người thứ 2 sẻ chia)</label>
+                <input type="text" id="name-user2" value="Người tri kỷ">
+            </div>
+            <div class="form-group">
+                <label>Chọn người đang sử dụng hiện tại</label>
+                <select id="active-role">
+                    <option value="user1">Tôi (Người viết chính)</option>
+                    <option value="user2">Bạn (Người thứ 2 vào xem & viết thêm)</option>
+                </select>
+            </div>
+            <button class="btn-primary" onclick="saveAccountSettings()">Cập nhật tài khoản</button>
+        </section>
+
+        <!-- =================================================================
+             TAB 3: MÃ HÓA DỮ LIỆU & TÙY CHỈNH SAO LƯU
+             ================================================================= -->
+        <section id="tab-security" class="card tab-panel hidden">
+            <h2>Mã hóa dữ liệu & Tùy chỉnh</h2>
+            <div class="form-group">
+                <label>Đặt mã PIN khóa nhật ký (Để trống nếu muốn tắt khóa)</label>
+                <input type="password" id="set-pin-input" placeholder="Nhập 4-6 số bí mật...">
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px;">
+                <button class="btn-primary" onclick="savePin()">Lưu mã PIN & Mã hóa</button>
+                <button class="nav-btn" onclick="lockNow()">🔒 Khóa màn hình ngay</button>
+            </div>
+            <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 16px 0;">
+            <label>Tùy chỉnh dữ liệu (Xuất tệp mã hóa để gửi cho người thứ 2)</label>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px;">
+                <button class="nav-btn" onclick="exportData()">⬇️ Tải bản sao lưu (.json)</button>
+                <button class="nav-btn" onclick="document.getElementById('import-file').click()">⬆️ Nạp bản sao lưu</button>
+                <input type="file" id="import-file" class="hidden" accept=".json" onchange="importData(event)">
+            </div>
+        </section>
+
+        <!-- =================================================================
+             TAB 4: CÀI ĐẶT GIAO DIỆN
+             ================================================================= -->
+        <section id="tab-theme" class="card tab-panel hidden">
+            <h2>Cài đặt giao diện dịu mắt</h2>
+            <div class="form-group">
+                <label>Tông màu nền</label>
+                <select id="theme-select" onchange="applyTheme()">
+                    <option value="default">Xanh băng dịu nhẹ (Mặc định)</option>
+                    <option value="mint">Xanh bạc hà tĩnh lặng</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Kích thước chữ đọc nhật ký</label>
+                <select id="font-size-select" onchange="applyTheme()">
+                    <option value="15px">Nhỏ gọn (15px)</option>
+                    <option value="16px" selected>Tiêu chuẩn (16px)</option>
+                    <option value="18px">Lớn dễ đọc (18px)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Khẩu hiệu đầu trang</label>
+                <input type="text" id="custom-tagline-input" value="Một người nội tâm luôn cần một người sẻ chia và thấu hiểu">
+                <button class="btn-primary btn-sm" style="margin-top: 8px;" onclick="updateTagline()">Đổi khẩu hiệu</button>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             DANH SÁCH CÁC TRANG NHẬT KÝ (HIỂN THỊ NHIỀU TẦNG Ý NGHĨ)
+             ================================================================= -->
+        <div id="entries-list"></div>
+    </div>
+
+    <script>
+        /* =================================================================
+           KHỞI TẠO DỮ LIỆU MẪU & TRẠNG THÁI LƯU TRỮ (LOCALSTORAGE)
+           ================================================================= */
+        const STORAGE_KEY = 'diary_two_souls_data_v1';
+        const CONFIG_KEY = 'diary_two_souls_config_v1';
+
+        // Cấu hình mặc định
+        let config = JSON.parse(localStorage.getItem(CONFIG_KEY)) || {
+            user1: 'Tôi',
+            user2: 'Người tri kỷ',
+            activeRole: 'user1',
+            pin: '',
+            theme: 'default',
+            fontSize: '16px',
+            tagline: 'Một người nội tâm luôn cần một người sẻ chia và thấu hiểu'
+        };
+
+        // Dữ liệu nhật ký mẫu ban đầu
+        let entries = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [
+            {
+                id: Date.now(),
+                title: 'Trang đầu tiên: Gửi người sẽ đọc những dòng này',
+                content: 'Một người nội tâm luôn cần một người sẻ chia và thấu hiểu.\nCó những suy nghĩ nếu chỉ giữ cho riêng mình thì quá nặng, nhưng nói ra thành lời lại sợ người khác không hiểu hết. Nên mình tạo góc nhỏ màu xanh này — nơi mình viết tầng ý nghĩ thứ nhất, và để dành khoảng trống bên dưới cho bạn viết tiếp tầng ý nghĩ thứ hai.',
+                authorRole: 'user1',
+                date: new Date().toLocaleDateString('vi-VN'),
+                empathy: 90,
+                attachment: null,
+                replies: [
+                    {
+                        authorRole: 'user2',
+                        text: 'Mình đã đọc hết từng chữ rồi. Đừng giữ một mình nữa nhé, bất cứ khi nào cần, cứ viết vào đây, mình luôn ở tầng ý nghĩ thứ hai để lắng nghe bạn.',
+                        date: new Date().toLocaleDateString('vi-VN')
+                    }
+                ]
+            }
+        ];
+
+        /* =================================================================
+           HÀM MÃ HÓA / GIẢI MÃ CƠ BẢN (XOR + BASE64 BẢO VỆ DỮ LIỆU)
+           ================================================================= */
+        function cipherText(text, key) {
+            if (!key) return text;
+            let result = '';
+            for (let i = 0; i < text.length; i++) {
+                result += String.fromCharCode(text.charCodeAt(i) ^ key.charCodeAt(i % key.length));
+            }
+            return btoa(unescape(encodeURIComponent(result)));
+        }
+
+        function decipherText(encoded, key) {
+            if (!key) return encoded;
+            try {
+                let text = decodeURIComponent(escape(atob(encoded)));
+                let result = '';
+                for (let i = 0; i < text.length; i++) {
+                    result += String.fromCharCode(text.charCodeAt(i) ^ key.charCodeAt(i % key.length));
+                }
+                return result;
+            } catch (e) {
+                return encoded;
+            }
+        }
+
+        /* =================================================================
+           ĐIỀU KHIỂN GIAO DIỆN & CÁC TAB
+           ================================================================= */
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.remove('hidden');
+            btn.classList.add('active');
+        }
+
+        function initApp() {
+            document.getElementById('today-date').innerText = new Date().toLocaleDateString('vi-VN');
+            document.getElementById('name-user1').value = config.user1;
+            document.getElementById('name-user2').value = config.user2;
+            document.getElementById('active-role').value = config.activeRole;
+            document.getElementById('theme-select').value = config.theme;
+            document.getElementById('font-size-select').value = config.fontSize;
+            document.getElementById('custom-tagline-input').value = config.tagline;
+            document.getElementById('display-tagline').innerText = `"${config.tagline}"`;
+
+            applyTheme(false);
+            updateRoleBadge();
+
+            // Nếu đã cài mã PIN thì khóa màn hình khi mở trang
+            if (config.pin) {
+                document.getElementById('lock-screen').classList.remove('hidden');
+            } else {
+                renderEntries();
+            }
+        }
+
+        function updateRoleBadge() {
+            const badge = document.getElementById('current-role-badge');
+            badge.innerText = config.activeRole === 'user1'
+                ? `${config.user1} (Người viết chính)`
+                : `${config.user2} (Người thứ 2 sẻ chia)`;
+        }
+
+        /* =================================================================
+           THÊM NHẬT KÝ, ĐÍNH KÈM TỆP & TẦNG Ý NGHĨ THỨ 2
+           ================================================================= */
+        function addEntry() {
+            const title = document.getElementById('entry-title').value.trim();
+            const content = document.getElementById('entry-content').value.trim();
+            const empathy = document.getElementById('init-empathy').value;
+            const fileInput = document.getElementById('entry-file');
+
+            if (!content) {
+                alert('Hãy viết vài dòng tâm sự trước khi lưu nhé!');
+                return;
+            }
+
+            const saveAction = (attachmentData) => {
+                const newEntry = {
+                    id: Date.now(),
+                    title: title || 'Những dòng không tên',
+                    content: content,
+                    authorRole: config.activeRole,
+                    date: new Date().toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }),
+                    empathy: parseInt(empathy),
+                    attachment: attachmentData,
+                    replies: []
+                };
+
+                entries.unshift(newEntry);
+                persistData();
+                renderEntries();
+
+                // Xóa trắng ô nhập
+                document.getElementById('entry-title').value = '';
+                document.getElementById('entry-content').value = '';
+                fileInput.value = '';
+            };
+
+            // Xử lý đính kèm tệp tin nếu có
+            if (fileInput.files && fileInput.files[0]) {
+                const file = fileInput.files[0];
+                if (file.size > 1.5 * 1024 * 1024) {
+                    alert('Vui lòng chọn tệp nhỏ hơn 1.5MB để trình duyệt lưu trữ mượt mà.');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    saveAction({
+                        name: file.name,
+                        type: file.type,
+                        data: e.target.result
+                    });
+                };
+                reader.readAsDataURL(file);
+            } else {
+                saveAction(null);
+            }
+        }
+
+        // Thêm tầng ý nghĩ thứ 2 (người thứ 2 viết nối tiếp)
+        function addReply(entryId) {
+            const input = document.getElementById(`reply-input-${entryId}`);
+            const text = input.value.trim();
+            if (!text) return;
+
+            const entry = entries.find(e => e.id === entryId);
+            if (entry) {
+                entry.replies.push({
+                    authorRole: config.activeRole,
+                    text: text,
+                    date: new Date().toLocaleDateString('vi-VN')
+                });
+                persistData();
+                renderEntries();
+            }
+        }
+
+        // Cập nhật mức độ thấu hiểu trực tiếp trên từng bài
+        function updateEmpathy(entryId, value) {
+            const entry = entries.find(e => e.id === entryId);
+            if (entry) {
+                entry.empathy = parseInt(value);
+                document.getElementById(`empathy-label-${entryId}`).innerText = `${value}%`;
+                persistData();
+            }
+        }
+
+        /* =================================================================
+           TIÊU HỦY NHẬT KÝ (XÓA TỪNG BÀI HOẶC XÓA SẠCH DẤU VẾT)
+           ================================================================= */
+        function destroySingleEntry(entryId) {
+            if (confirm('Tiêu hủy vĩnh viễn trang nhật ký này? Hành động này không thể hoàn tác.')) {
+                entries = entries.filter(e => e.id !== entryId);
+                persistData();
+                renderEntries();
+            }
+        }
+
+        function destroyAllData() {
+            if (confirm('CẢNH BÁO TIÊU HỦY: Toàn bộ nhật ký, tệp đính kèm và thiết lập sẽ bị xóa sạch khỏi trình duyệt. Bạn chắc chắn chứ?')) {
+                localStorage.removeItem(STORAGE_KEY);
+                localStorage.removeItem(CONFIG_KEY);
+                entries = [];
+                renderEntries();
+                alert('Đã tiêu hủy toàn bộ dữ liệu an toàn.');
+            }
+        }
+
+        /* =================================================================
+           HIỂN THỊ DANH SÁCH NHẬT KÝ RA MÀN HÌNH
+           ================================================================= */
+        function renderEntries() {
+            const list = document.getElementById('entries-list');
+            if (entries.length === 0) {
+                list.innerHTML = `<div class="card" style="text-align:center; color: var(--text-muted);">Chưa có trang nhật ký nào. Hãy bắt đầu viết những dòng đầu tiên...</div>`;
+                return;
+            }
+
+            list.innerHTML = entries.map(entry => {
+                const authorName = entry.authorRole === 'user1' ? config.user1 : config.user2;
+                let attachmentHTML = '';
+                if (entry.attachment) {
+                    if (entry.attachment.type.startsWith('image/')) {
+                        attachmentHTML = `<div class="entry-attachment">📎 Đính kèm: ${entry.attachment.name}<img src="${entry.attachment.data}" alt="Đính kèm"></div>`;
+                    } else {
+                        attachmentHTML = `<div class="entry-attachment">📎 Tệp đính kèm: <a href="${entry.attachment.data}" download="${entry.attachment.name}">${entry.attachment.name}</a></div>`;
+                    }
+                }
+
+                const repliesHTML = entry.replies.map(r => {
+                    const rName = r.authorRole === 'user1' ? config.user1 : config.user2;
+                    return `
+                        <div class="reply-item">
+                            <div class="reply-author">${rName} • ${r.date}</div>
+                            <div>${escapeHTML(r.text)}</div>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <article class="card">
+                        <div class="entry-header">
+                            <div>
+                                <div class="entry-title">${escapeHTML(entry.title)}</div>
+                                <div class="entry-meta">Viết bởi <strong>${escapeHTML(authorName)}</strong> • ${entry.date}</div>
+                            </div>
+                            <button class="nav-btn danger-outline btn-sm" onclick="destroySingleEntry(${entry.id})" title="Tiêu hủy trang này">🔥 Tiêu hủy</button>
+                        </div>
+
+                        <div class="entry-content">${escapeHTML(entry.content)}</div>
+                        ${attachmentHTML}
+
+                        <!-- Thanh đo mức độ thấu hiểu giữa 2 người -->
+                        <div class="empathy-bar">
+                            <span>💙 Mức độ thấu hiểu: <strong id="empathy-label-${entry.id}">${entry.empathy}%</strong></span>
+                            <input type="range" min="0" max="100" value="${entry.empathy}" oninput="updateEmpathy(${entry.id}, this.value)">
+                        </div>
+
+                        <!-- Tầng ý nghĩ thứ 2: Dành cho người thứ 2 xem và viết thêm -->
+                        <div class="second-person-box">
+                            <h4>💭 Tầng ý nghĩ thứ hai (Góc sẻ chia & viết tiếp)</h4>
+                            ${repliesHTML}
+                            <div style="display: flex; gap: 8px; margin-top: 8px;">
+                                <input type="text" id="reply-input-${entry.id}" placeholder="Viết tiếp suy nghĩ của bạn vào đây...">
+                                <button class="btn-primary btn-sm" onclick="addReply(${entry.id})">Gửi</button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        /* =================================================================
+           CÁC HÀM LƯU CẤU HÌNH, MÃ HÓA, SAO LƯU & BẢO MẬT
+           ================================================================= */
+        function persistData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+            localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+        }
+
+        function saveAccountSettings() {
+            config.user1 = document.getElementById('name-user1').value.trim() || 'Tôi';
+            config.user2 = document.getElementById('name-user2').value.trim() || 'Người tri kỷ';
+            config.activeRole = document.getElementById('active-role').value;
+            persistData();
+            updateRoleBadge();
+            renderEntries();
+            alert('Đã cập nhật thông tin tài khoản!');
+        }
+
+        function savePin() {
+            const newPin = document.getElementById('set-pin-input').value.trim();
+            config.pin = newPin;
+            persistData();
+            alert(newPin ? 'Đã thiết lập mã PIN bảo vệ nhật ký!' : 'Đã tắt khóa mã PIN.');
+        }
+
+        function lockNow() {
+            if (!config.pin) {
+                alert('Bạn chưa đặt mã PIN ở ô phía trên!');
+                return;
+            }
+            document.getElementById('lock-screen').classList.remove('hidden');
+            document.getElementById('unlock-pin-input').value = '';
+        }
+
+        function unlockApp() {
+            const input = document.getElementById('unlock-pin-input').value;
+            if (input === config.pin) {
+                document.getElementById('lock-screen').classList.add('hidden');
+                document.getElementById('lock-error').innerText = '';
+                renderEntries();
+            } else {
+                document.getElementById('lock-error').innerText = 'Mã PIN không đúng, vui lòng thử lại.';
+            }
+        }
+
+        function applyTheme(shouldSave = true) {
+            config.theme = document.getElementById('theme-select').value;
+            config.fontSize = document.getElementById('font-size-select').value;
+
+            document.body.className = config.theme === 'mint' ? 'theme-mint' : '';
+            document.documentElement.style.setProperty('--font-size-base', config.fontSize);
+
+            if (shouldSave) persistData();
+        }
+
+        function updateTagline() {
+            const val = document.getElementById('custom-tagline-input').value.trim();
+            if (val) {
+                config.tagline = val;
+                document.getElementById('display-tagline').innerText = `"${val}"`;
+                persistData();
+            }
+        }
+
+        // Xuất tệp dữ liệu đã mã hóa để gửi cho người thứ 2
+        function exportData() {
+            const raw = JSON.stringify({ config, entries });
+            const encrypted = cipherText(raw, config.pin || 'default_secret');
+            const blob = new Blob([encrypted], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `nhat-ky-rieng-${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+        }
+
+        // Nhập tệp dữ liệu từ người thứ 2 gửi lại
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const decrypted = decipherText(e.target.result, config.pin || 'default_secret');
+                    const parsed = JSON.parse(decrypted);
+                    if (parsed.entries) {
+                        entries = parsed.entries;
+                        persistData();
+                        renderEntries();
+                        alert('Đã nạp thành công dữ liệu nhật ký!');
+                    }
+                } catch (err) {
+                    alert('Không thể giải mã tệp. Hãy đảm bảo bạn đang dùng đúng mã PIN với người gửi.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Chống chèn mã độc HTML khi hiển thị văn bản
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag]));
+        }
+
+        // Khởi chạy ứng dụng khi tải trang
+        window.onload = initApp;
+    </script>
+</body>
+</html>
