@@ -28,7 +28,6 @@
             min-height: 100vh;
         }
 
-        /* Canvas hiệu ứng động phủ nền nhẹ, không cản thao tác */
         #fx-canvas {
             position: fixed;
             inset: 0;
@@ -86,6 +85,12 @@
 
         .btn-primary:hover { background: var(--primary-hover); }
 
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.82rem;
+            border-radius: 8px;
+        }
+
         .card {
             background: rgba(255, 255, 255, 0.94);
             border: 1px solid var(--border-color);
@@ -132,6 +137,26 @@
             gap: 12px;
         }
 
+        .playlist-box {
+            margin-top: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 10px 12px;
+            background: #f8fbfd;
+        }
+
+        .track-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 6px;
+            border-bottom: 1px dashed var(--border-color);
+            font-size: 0.88rem;
+        }
+
+        .track-row:last-child { border-bottom: none; }
+
         .status-note {
             font-size: 0.84rem;
             color: var(--text-muted);
@@ -158,36 +183,48 @@
             </div>
         </div>
 
-        <!-- 1. ÂM NHẠC NỀN -->
+        <!-- 1. ÂM NHẠC NỀN & DANH SÁCH NHIỀU BÀI HÁT -->
         <section class="card">
-            <h2>🎵 Âm nhạc không lời &amp; Nhạc nền</h2>
+            <h2>🎵 Âm nhạc &amp; Danh sách bài hát của bạn</h2>
             <div class="row-2">
                 <div class="form-group">
                     <label>Chế độ âm thanh</label>
                     <select id="audio-mode" onchange="onAudioSettingChange()">
                         <option value="off">Tắt âm thanh</option>
+                        <option value="playlist">Danh sách bài hát (Link / File)</option>
                         <option value="rain">Tiếng mưa rơi dịu nhẹ</option>
                         <option value="pad">Hợp âm tĩnh lặng (Ambient)</option>
-                        <option value="url">Phát từ liên kết nhạc (.mp3/.ogg)</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>Âm lượng: <strong id="vol-label">35%</strong></label>
-                    <input type="range" id="audio-volume" min="0" max="100" value="35" oninput="onVolumeChange(this.value)">
+                    <label>Âm lượng: <strong id="vol-label">57%</strong></label>
+                    <input type="range" id="audio-volume" min="0" max="100" value="57" oninput="onVolumeChange(this.value)">
                 </div>
             </div>
 
-            <div id="custom-audio-url-group" class="form-group" style="display: none;">
-                <label>Liên kết tệp nhạc trực tiếp (HTTPS)</label>
-                <input type="text" id="audio-url" placeholder="https://example.com/nhac-nhe.mp3" onchange="onAudioSettingChange()">
+            <div id="playlist-controls" class="form-group">
+                <label>Thêm bài hát bằng liên kết trực tiếp (.mp3 / .ogg / .wav)</label>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
+                    <input type="text" id="track-title-input" placeholder="Tên bài hát (tùy chọn)..." style="flex: 1; min-width: 150px;">
+                    <input type="text" id="track-url-input" placeholder="https://.../bai-hat.mp3" style="flex: 2; min-width: 210px;">
+                    <button class="btn btn-primary" onclick="addTrackFromUrl()">➕ Thêm bài</button>
+                </div>
+
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                    <button class="btn" onclick="document.getElementById('local-audio-files').click()">📁 Chọn nhiều file nhạc từ máy</button>
+                    <input type="file" id="local-audio-files" accept="audio/*" multiple style="display:none;" onchange="handleLocalAudioFiles(event)">
+                    <span id="audio-now-playing" style="font-size: 0.84rem; color: var(--primary); font-weight: 600;"></span>
+                </div>
+
+                <div class="playlist-box" id="playlist-container"></div>
             </div>
 
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
                 <button class="btn btn-primary" onclick="startAudioPreview()">▶️ Phát thử</button>
                 <button class="btn" onclick="stopAudioPreview()">⏹️ Dừng</button>
             </div>
             <audio id="bg-audio-player" loop crossorigin="anonymous"></audio>
-            <div class="status-note">Trình duyệt yêu cầu bấm <strong>Phát thử</strong> hoặc tương tác chuột/phím trước khi phát âm thanh.</div>
+            <div id="audio-err-note" class="status-note">Bấm <strong>Phát thử</strong> để trình duyệt mở khóa âm thanh. Nếu dùng link ngoài bị chặn CORS, hãy tải file nhạc lên thư mục <code>music/</code> của repo GitHub.</div>
         </section>
 
         <!-- 2. HÌNH NỀN & TÔNG GIAO DIỆN -->
@@ -199,7 +236,7 @@
                     <select id="ui-theme" onchange="previewVisuals()">
                         <option value="default">Xanh băng dịu nhẹ</option>
                         <option value="mint">Xanh bạc hà tĩnh lặng</option>
-                        <option value=" twilight">Xanh chạng vạng trầm ấm</option>
+                        <option value="twilight">Xanh chạng vạng trầm ấm</option>
                     </select>
                 </div>
                 <div class="form-group">
@@ -256,9 +293,10 @@
         const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('diary_studio_sync') : null;
 
         const defaultStudio = {
-            audioMode: 'off',
-            audioVolume: 35,
-            audioUrl: '',
+            audioMode: 'playlist',
+            audioVolume: 57,
+            playlist: [],
+            activeTrackIndex: 0,
             theme: 'default',
             fontSize: '16px',
             bgImage: '',
@@ -268,20 +306,20 @@
         };
 
         let studio = { ...defaultStudio, ...(JSON.parse(localStorage.getItem(STUDIO_KEY)) || {}) };
+        if (!Array.isArray(studio.playlist)) studio.playlist = [];
 
-        // Web Audio API synthesizer cho mưa nhẹ & ambient
         let audioCtx = null;
         let masterGain = null;
         let activeNodes = [];
+        const localObjectUrls = {};
 
         function initForm() {
             document.getElementById('audio-mode').value = studio.audioMode;
             document.getElementById('audio-volume').value = studio.audioVolume;
             document.getElementById('vol-label').innerText = studio.audioVolume + '%';
-            document.getElementById('audio-url').value = studio.audioUrl || '';
-            document.getElementById('custom-audio-url-group').style.display = studio.audioMode === 'url' ? 'block' : 'none';
+            document.getElementById('playlist-controls').style.display = studio.audioMode === 'playlist' ? 'block' : 'none';
 
-            document.getElementById('ui-theme').value = studio.theme;
+            document.getElementById('ui-theme').value = (studio.theme || 'default').trim();
             document.getElementById('ui-fontsize').value = studio.fontSize;
             document.getElementById('bg-image-url').value = studio.bgImage.startsWith('data:') ? '[Ảnh đã tải lên]' : studio.bgImage;
 
@@ -291,15 +329,104 @@
             document.getElementById('ui-radius').value = studio.radius;
             document.getElementById('radius-label').innerText = studio.radius + 'px';
 
+            renderPlaylist();
             previewVisuals();
             initParticles();
+        }
+
+        function addTrackFromUrl() {
+            const title = document.getElementById('track-title-input').value.trim();
+            const url = document.getElementById('track-url-input').value.trim();
+            if (!url) {
+                alert('Vui lòng nhập liên kết tệp nhạc.');
+                return;
+            }
+            const name = title || decodeURIComponent(url.split('/').pop().split('?')[0] || 'Bài hát mới');
+            studio.playlist.push({ id: 'tr_' + Date.now(), name, url, isLocal: false });
+            studio.activeTrackIndex = studio.playlist.length - 1;
+
+            document.getElementById('track-title-input').value = '';
+            document.getElementById('track-url-input').value = '';
+            renderPlaylist();
+            saveAndSync(false);
+            if (studio.audioMode === 'playlist') startAudioPreview();
+        }
+
+        function handleLocalAudioFiles(event) {
+            const files = Array.from(event.target.files || []);
+            if (files.length === 0) return;
+
+            files.forEach(file => {
+                const id = 'loc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+                localObjectUrls[id] = URL.createObjectURL(file);
+                studio.playlist.push({
+                    id,
+                    name: file.name.replace(/\.[^/.]+$/, ''),
+                    url: localObjectUrls[id],
+                    isLocal: true
+                });
+            });
+
+            studio.activeTrackIndex = studio.playlist.length - files.length;
+            event.target.value = '';
+            renderPlaylist();
+            saveAndSync(false);
+            if (studio.audioMode === 'playlist') startAudioPreview();
+        }
+
+        function selectAndPlayTrack(idx) {
+            studio.activeTrackIndex = idx;
+            renderPlaylist();
+            saveAndSync(false);
+            startAudioPreview();
+        }
+
+        function removeTrack(idx) {
+            const removed = studio.playlist[idx];
+            if (removed?.isLocal && localObjectUrls[removed.id]) {
+                URL.revokeObjectURL(localObjectUrls[removed.id]);
+                delete localObjectUrls[removed.id];
+            }
+            studio.playlist.splice(idx, 1);
+            if (studio.activeTrackIndex >= studio.playlist.length) {
+                studio.activeTrackIndex = Math.max(0, studio.playlist.length - 1);
+            }
+            renderPlaylist();
+            saveAndSync(false);
+        }
+
+        function renderPlaylist() {
+            const box = document.getElementById('playlist-container');
+            const nowPlaying = document.getElementById('audio-now-playing');
+
+            if (studio.playlist.length === 0) {
+                box.innerHTML = `<div style="font-size: 0.85rem; color: var(--text-muted);">Chưa có bài hát nào trong danh sách. Hãy thêm link hoặc chọn file nhạc từ máy.</div>`;
+                nowPlaying.innerText = '';
+                return;
+            }
+
+            const current = studio.playlist[studio.activeTrackIndex] || studio.playlist[0];
+            nowPlaying.innerText = `Đang chọn: ${current.name}${current.isLocal ? ' (Chỉ phát trên phiên máy hiện tại)' : ''}`;
+
+            box.innerHTML = studio.playlist.map((tr, i) => `
+                <div class="track-row">
+                    <div>
+                        <strong>${i + 1}. ${escapeHtml(tr.name)}</strong>
+                        ${i === studio.activeTrackIndex ? '<span style="color:var(--primary); font-weight:600;"> • Đang chọn</span>' : ''}
+                    </div>
+                    <div style="display:flex; gap:6px;">
+                        <button class="btn btn-sm btn-primary" onclick="selectAndPlayTrack(${i})">Phát</button>
+                        <button class="btn btn-sm" onclick="removeTrack(${i})">Xóa</button>
+                    </div>
+                </div>
+            `).join('');
         }
 
         function onVolumeChange(val) {
             studio.audioVolume = Number(val);
             document.getElementById('vol-label').innerText = val + '%';
             if (masterGain && audioCtx) {
-                masterGain.gain.setTargetAtTime((studio.audioVolume / 100) * 0.25, audioCtx.currentTime, 0.05);
+                masterGain.gain.setTargetAtTime((studio.audioVolume / 100) * 0.65, audioCtx.currentTime, 0.05);
             }
             const player = document.getElementById('bg-audio-player');
             player.volume = Math.min(1, studio.audioVolume / 100);
@@ -307,8 +434,7 @@
 
         function onAudioSettingChange() {
             studio.audioMode = document.getElementById('audio-mode').value;
-            studio.audioUrl = document.getElementById('audio-url').value.trim();
-            document.getElementById('custom-audio-url-group').style.display = studio.audioMode === 'url' ? 'block' : 'none';
+            document.getElementById('playlist-controls').style.display = studio.audioMode === 'playlist' ? 'block' : 'none';
             stopAudioPreview();
             if (studio.audioMode !== 'off') {
                 startAudioPreview();
@@ -328,17 +454,25 @@
         function startAudioPreview() {
             stopAudioPreview();
             const mode = document.getElementById('audio-mode').value;
-            const vol = (Number(document.getElementById('audio-volume').value) / 100) * 0.25;
+            const noteEl = document.getElementById('audio-err-note');
+            noteEl.innerText = '';
 
             if (mode === 'off') return;
 
-            if (mode === 'url') {
-                const url = document.getElementById('audio-url').value.trim();
+            if (mode === 'playlist') {
+                const tr = studio.playlist[studio.activeTrackIndex];
+                if (!tr || !tr.url) {
+                    noteEl.innerText = 'Hãy thêm ít nhất một bài hát vào danh sách trước khi phát.';
+                    return;
+                }
                 const player = document.getElementById('bg-audio-player');
-                if (!url) return;
-                player.src = url;
+                player.src = tr.url;
                 player.volume = Math.min(1, Number(document.getElementById('audio-volume').value) / 100);
-                player.play().catch(() => {});
+                player.play().then(() => {
+                    noteEl.innerText = 'Đang phát: ' + tr.name;
+                }).catch(() => {
+                    noteEl.innerText = 'Không phát được tệp này. Hãy kiểm tra lại đường link hoặc định dạng file nhạc.';
+                });
                 return;
             }
 
@@ -348,20 +482,19 @@
             if (audioCtx.state === 'suspended') audioCtx.resume();
 
             masterGain = audioCtx.createGain();
-            masterGain.gain.value = vol;
+            masterGain.gain.value = (Number(document.getElementById('audio-volume').value) / 100) * 0.65;
             masterGain.connect(audioCtx.destination);
 
             if (mode === 'rain') {
-                // Tạo tiếng ồn hồng/trắng lọc tần số thấp làm mưa dịu
                 const bufferSize = audioCtx.sampleRate * 2;
                 const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
                 const data = buffer.getChannelData(0);
                 let lastOut = 0;
                 for (let i = 0; i < bufferSize; i++) {
                     const white = Math.random() * 2 - 1;
-                    data[i] = (lastOut + 0.04 * white) / 1.04;
+                    data[i] = (lastOut + 0.05 * white) / 1.05;
                     lastOut = data[i];
-                    data[i] *= 2.2;
+                    data[i] *= 3.0;
                 }
                 const noise = audioCtx.createBufferSource();
                 noise.buffer = buffer;
@@ -369,27 +502,28 @@
 
                 const filter = audioCtx.createBiquadFilter();
                 filter.type = 'lowpass';
-                filter.frequency.value = 950;
+                filter.frequency.value = 1200;
 
                 noise.connect(filter);
                 filter.connect(masterGain);
                 noise.start();
                 activeNodes.push(noise, filter, masterGain);
+                noteEl.innerText = 'Đang phát tiếng mưa rơi dịu nhẹ.';
             } else if (mode === 'pad') {
-                // Hợp âm nhẹ nhàng (C4 - G4 - B4)
-                const freqs = [261.63, 392.0, 493.88];
+                const freqs = [261.63, 329.63, 392.0];
                 freqs.forEach(f => {
                     const osc = audioCtx.createOscillator();
                     const subGain = audioCtx.createGain();
-                    osc.type = 'sine';
+                    osc.type = 'triangle';
                     osc.frequency.value = f;
-                    subGain.gain.value = 0.18;
+                    subGain.gain.value = 0.22;
                     osc.connect(subGain);
                     subGain.connect(masterGain);
                     osc.start();
                     activeNodes.push(osc, subGain);
                 });
                 activeNodes.push(masterGain);
+                noteEl.innerText = 'Đang phát hợp âm tĩnh lặng.';
             }
         }
 
@@ -467,14 +601,15 @@
         function saveAndSync(showMsg) {
             studio.audioMode = document.getElementById('audio-mode').value;
             studio.audioVolume = Number(document.getElementById('audio-volume').value);
-            studio.audioUrl = document.getElementById('audio-url').value.trim();
             studio.theme = document.getElementById('ui-theme').value.trim();
             studio.fontSize = document.getElementById('ui-fontsize').value;
             studio.fxType = document.getElementById('fx-type').value;
             studio.fxDensity = Number(document.getElementById('fx-density').value);
             studio.radius = Number(document.getElementById('ui-radius').value);
 
-            localStorage.setItem(STUDIO_KEY, JSON.stringify(studio));
+            // Chỉ lưu các bài có link lâu dài (tránh lưu blob tạm vào localStorage)
+            const storablePlaylist = studio.playlist.filter(t => !t.isLocal);
+            localStorage.setItem(STUDIO_KEY, JSON.stringify({ ...studio, playlist: storablePlaylist }));
             if (channel) channel.postMessage({ type: 'STUDIO_UPDATED', payload: studio });
 
             if (showMsg) {
@@ -482,7 +617,12 @@
             }
         }
 
-        // Hiệu ứng Canvas động nhẹ
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag]));
+        }
+
         const canvas = document.getElementById('fx-canvas');
         const ctx = canvas.getContext('2d');
         let particles = [];
