@@ -150,7 +150,7 @@
             justify-content: space-between;
             align-items: center;
             gap: 8px;
-            padding: 7px 6px;
+            padding: 8px 6px;
             border-bottom: 1px dashed var(--border-color);
             font-size: 0.88rem;
         }
@@ -183,7 +183,7 @@
             </div>
         </div>
 
-        <!-- 1. ÂM NHẠC NỀN & DANH SÁCH NHIỀU BÀI HÁT -->
+        <!-- 1. ÂM NHẠC NỀN & DANH SÁCH BÀI HÁT -->
         <section class="card">
             <h2>🎵 Âm nhạc &amp; Danh sách bài hát của bạn</h2>
             <div class="row-2">
@@ -191,28 +191,27 @@
                     <label>Chế độ âm thanh</label>
                     <select id="audio-mode" onchange="onAudioSettingChange()">
                         <option value="off">Tắt âm thanh</option>
-                        <option value="playlist">Danh sách bài hát (Link / File)</option>
+                        <option value="playlist">Danh sách bài hát (Link GitHub Pages)</option>
                         <option value="rain">Tiếng mưa rơi dịu nhẹ</option>
                         <option value="pad">Hợp âm tĩnh lặng (Ambient)</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>Âm lượng: <strong id="vol-label">57%</strong></label>
-                    <input type="range" id="audio-volume" min="0" max="100" value="57" oninput="onVolumeChange(this.value)">
+                    <label>Âm lượng: <strong id="vol-label">65%</strong></label>
+                    <input type="range" id="audio-volume" min="0" max="100" value="65" oninput="onVolumeChange(this.value)">
                 </div>
             </div>
 
             <div id="playlist-controls" class="form-group">
-                <label>Thêm bài hát bằng liên kết trực tiếp (.mp3 / .ogg / .wav)</label>
+                <label>Thêm bài hát mới bằng liên kết trực tiếp (.mp3 / .ogg / .wav)</label>
                 <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
                     <input type="text" id="track-title-input" placeholder="Tên bài hát (tùy chọn)..." style="flex: 1; min-width: 150px;">
-                    <input type="text" id="track-url-input" placeholder="https://.../bai-hat.mp3" style="flex: 2; min-width: 210px;">
+                    <input type="text" id="track-url-input" placeholder="https://lienminh191200.github.io/nhat-ky-cua-toi-va-ban/..." style="flex: 2; min-width: 220px;">
                     <button class="btn btn-primary" onclick="addTrackFromUrl()">➕ Thêm bài</button>
                 </div>
 
                 <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-                    <button class="btn" onclick="document.getElementById('local-audio-files').click()">📁 Chọn nhiều file nhạc từ máy</button>
-                    <input type="file" id="local-audio-files" accept="audio/*" multiple style="display:none;" onchange="handleLocalAudioFiles(event)">
+                    <button class="btn btn-sm" onclick="restoreDefaultPlaylist()">↻ Khôi phục 4 bài có sẵn</button>
                     <span id="audio-now-playing" style="font-size: 0.84rem; color: var(--primary); font-weight: 600;"></span>
                 </div>
 
@@ -224,7 +223,7 @@
                 <button class="btn" onclick="stopAudioPreview()">⏹️ Dừng</button>
             </div>
             <audio id="bg-audio-player" loop crossorigin="anonymous"></audio>
-            <div id="audio-err-note" class="status-note">Bấm <strong>Phát thử</strong> để trình duyệt mở khóa âm thanh. Nếu dùng link ngoài bị chặn CORS, hãy tải file nhạc lên thư mục <code>music/</code> của repo GitHub.</div>
+            <div id="audio-err-note" class="status-note">Chọn một bài trong danh sách, bấm <strong>Phát thử</strong> để kiểm tra tiếng, rồi bấm <strong>Lưu &amp; Áp dụng</strong>.</div>
         </section>
 
         <!-- 2. HÌNH NỀN & TÔNG GIAO DIỆN -->
@@ -292,10 +291,37 @@
         const STUDIO_KEY = 'diary_two_souls_studio_v1';
         const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('diary_studio_sync') : null;
 
+        const BASE_PAGES_URL = 'https://lienminh191200.github.io/nhat-ky-cua-toi-va-ban/';
+
+        function getDefaultPlaylist() {
+            return [
+                {
+                    id: 'tr_hat_mua',
+                    name: 'Hạt mưa không lối',
+                    url: BASE_PAGES_URL + encodeURIComponent('Hạt mưa không lối.mp3')
+                },
+                {
+                    id: 'tr_chieu_ha',
+                    name: 'Chiều hạ',
+                    url: BASE_PAGES_URL + encodeURIComponent('Chiều hạ.mp3')
+                },
+                {
+                    id: 'tr_endless_night',
+                    name: 'Endless Night Fever',
+                    url: BASE_PAGES_URL + encodeURIComponent('Endless Night Fever.mp3')
+                },
+                {
+                    id: 'tr_gia_ret',
+                    name: 'Giá rét đêm đông',
+                    url: BASE_PAGES_URL + encodeURIComponent('Giá rét đêm đông .mp3')
+                }
+            ];
+        }
+
         const defaultStudio = {
             audioMode: 'playlist',
-            audioVolume: 57,
-            playlist: [],
+            audioVolume: 65,
+            playlist: getDefaultPlaylist(),
             activeTrackIndex: 0,
             theme: 'default',
             fontSize: '16px',
@@ -305,13 +331,24 @@
             radius: 14
         };
 
-        let studio = { ...defaultStudio, ...(JSON.parse(localStorage.getItem(STUDIO_KEY)) || {}) };
-        if (!Array.isArray(studio.playlist)) studio.playlist = [];
+        let savedRaw = null;
+        try {
+            savedRaw = JSON.parse(localStorage.getItem(STUDIO_KEY));
+        } catch (e) {}
+
+        let studio = {
+            ...defaultStudio,
+            ...(savedRaw || {})
+        };
+
+        if (!Array.isArray(studio.playlist) || studio.playlist.length === 0) {
+            studio.playlist = getDefaultPlaylist();
+            studio.activeTrackIndex = 0;
+        }
 
         let audioCtx = null;
         let masterGain = null;
         let activeNodes = [];
-        const localObjectUrls = {};
 
         function initForm() {
             document.getElementById('audio-mode').value = studio.audioMode;
@@ -321,7 +358,7 @@
 
             document.getElementById('ui-theme').value = (studio.theme || 'default').trim();
             document.getElementById('ui-fontsize').value = studio.fontSize;
-            document.getElementById('bg-image-url').value = studio.bgImage.startsWith('data:') ? '[Ảnh đã tải lên]' : studio.bgImage;
+            document.getElementById('bg-image-url').value = (studio.bgImage || '').startsWith('data:') ? '[Ảnh đã tải lên]' : (studio.bgImage || '');
 
             document.getElementById('fx-type').value = studio.fxType;
             document.getElementById('fx-density').value = studio.fxDensity;
@@ -334,41 +371,26 @@
             initParticles();
         }
 
+        function restoreDefaultPlaylist() {
+            studio.playlist = getDefaultPlaylist();
+            studio.activeTrackIndex = 0;
+            renderPlaylist();
+            saveAndSync(true);
+        }
+
         function addTrackFromUrl() {
             const title = document.getElementById('track-title-input').value.trim();
             const url = document.getElementById('track-url-input').value.trim();
             if (!url) {
-                alert('Vui lòng nhập liên kết tệp nhạc.');
+                alert('Vui lòng dán liên kết bài hát (.mp3 / .ogg / .wav).');
                 return;
             }
             const name = title || decodeURIComponent(url.split('/').pop().split('?')[0] || 'Bài hát mới');
-            studio.playlist.push({ id: 'tr_' + Date.now(), name, url, isLocal: false });
+            studio.playlist.push({ id: 'tr_' + Date.now(), name, url });
             studio.activeTrackIndex = studio.playlist.length - 1;
 
             document.getElementById('track-title-input').value = '';
             document.getElementById('track-url-input').value = '';
-            renderPlaylist();
-            saveAndSync(false);
-            if (studio.audioMode === 'playlist') startAudioPreview();
-        }
-
-        function handleLocalAudioFiles(event) {
-            const files = Array.from(event.target.files || []);
-            if (files.length === 0) return;
-
-            files.forEach(file => {
-                const id = 'loc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-                localObjectUrls[id] = URL.createObjectURL(file);
-                studio.playlist.push({
-                    id,
-                    name: file.name.replace(/\.[^/.]+$/, ''),
-                    url: localObjectUrls[id],
-                    isLocal: true
-                });
-            });
-
-            studio.activeTrackIndex = studio.playlist.length - files.length;
-            event.target.value = '';
             renderPlaylist();
             saveAndSync(false);
             if (studio.audioMode === 'playlist') startAudioPreview();
@@ -382,14 +404,12 @@
         }
 
         function removeTrack(idx) {
-            const removed = studio.playlist[idx];
-            if (removed?.isLocal && localObjectUrls[removed.id]) {
-                URL.revokeObjectURL(localObjectUrls[removed.id]);
-                delete localObjectUrls[removed.id];
-            }
             studio.playlist.splice(idx, 1);
+            if (studio.playlist.length === 0) {
+                studio.playlist = getDefaultPlaylist();
+            }
             if (studio.activeTrackIndex >= studio.playlist.length) {
-                studio.activeTrackIndex = Math.max(0, studio.playlist.length - 1);
+                studio.activeTrackIndex = 0;
             }
             renderPlaylist();
             saveAndSync(false);
@@ -399,14 +419,8 @@
             const box = document.getElementById('playlist-container');
             const nowPlaying = document.getElementById('audio-now-playing');
 
-            if (studio.playlist.length === 0) {
-                box.innerHTML = `<div style="font-size: 0.85rem; color: var(--text-muted);">Chưa có bài hát nào trong danh sách. Hãy thêm link hoặc chọn file nhạc từ máy.</div>`;
-                nowPlaying.innerText = '';
-                return;
-            }
-
             const current = studio.playlist[studio.activeTrackIndex] || studio.playlist[0];
-            nowPlaying.innerText = `Đang chọn: ${current.name}${current.isLocal ? ' (Chỉ phát trên phiên máy hiện tại)' : ''}`;
+            nowPlaying.innerText = current ? `Đang chọn: ${current.name}` : '';
 
             box.innerHTML = studio.playlist.map((tr, i) => `
                 <div class="track-row">
@@ -460,18 +474,18 @@
             if (mode === 'off') return;
 
             if (mode === 'playlist') {
-                const tr = studio.playlist[studio.activeTrackIndex];
+                const tr = studio.playlist[studio.activeTrackIndex] || studio.playlist[0];
                 if (!tr || !tr.url) {
-                    noteEl.innerText = 'Hãy thêm ít nhất một bài hát vào danh sách trước khi phát.';
+                    noteEl.innerText = 'Hãy chọn hoặc thêm một bài hát trước khi phát.';
                     return;
                 }
                 const player = document.getElementById('bg-audio-player');
                 player.src = tr.url;
                 player.volume = Math.min(1, Number(document.getElementById('audio-volume').value) / 100);
                 player.play().then(() => {
-                    noteEl.innerText = 'Đang phát: ' + tr.name;
+                    noteEl.innerText = 'Đang phát thử: ' + tr.name;
                 }).catch(() => {
-                    noteEl.innerText = 'Không phát được tệp này. Hãy kiểm tra lại đường link hoặc định dạng file nhạc.';
+                    noteEl.innerText = 'Không phát được bài này. Hãy kiểm tra link .mp3 trên GitHub Pages hoặc bấm lại Phát thử.';
                 });
                 return;
             }
@@ -607,9 +621,7 @@
             studio.fxDensity = Number(document.getElementById('fx-density').value);
             studio.radius = Number(document.getElementById('ui-radius').value);
 
-            // Chỉ lưu các bài có link lâu dài (tránh lưu blob tạm vào localStorage)
-            const storablePlaylist = studio.playlist.filter(t => !t.isLocal);
-            localStorage.setItem(STUDIO_KEY, JSON.stringify({ ...studio, playlist: storablePlaylist }));
+            localStorage.setItem(STUDIO_KEY, JSON.stringify(studio));
             if (channel) channel.postMessage({ type: 'STUDIO_UPDATED', payload: studio });
 
             if (showMsg) {
