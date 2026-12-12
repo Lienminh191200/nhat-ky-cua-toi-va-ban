@@ -45,12 +45,25 @@
             font-size: var(--font-size-base);
             line-height: 1.65;
             transition: background-color 0.3s, font-size 0.2s;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        #diary-fx-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
         }
 
         /* =================================================================
            2. BỐ CỤC CHÍNH & HEADER
            ================================================================= */
         .container {
+            position: relative;
+            z-index: 1;
             max-width: 860px;
             margin: 0 auto;
             padding: 20px 16px 60px;
@@ -59,7 +72,7 @@
         header {
             text-align: center;
             padding: 28px 20px;
-            background: var(--bg-card);
+            background: rgba(255, 255, 255, 0.94);
             border-radius: var(--radius);
             border: 1px solid var(--border-color);
             margin-bottom: 20px;
@@ -88,7 +101,7 @@
         }
 
         .nav-btn {
-            background: var(--bg-card);
+            background: rgba(255, 255, 255, 0.94);
             border: 1px solid var(--border-color);
             color: var(--text-main);
             padding: 8px 14px;
@@ -96,6 +109,10 @@
             cursor: pointer;
             font-size: 0.9rem;
             font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
             transition: all 0.2s;
         }
 
@@ -130,7 +147,7 @@
            3. THẺ NỘI DUNG & FORM
            ================================================================= */
         .card {
-            background: var(--bg-card);
+            background: rgba(255, 255, 255, 0.95);
             border-radius: var(--radius);
             border: 1px solid var(--border-color);
             padding: 22px;
@@ -456,6 +473,8 @@
     </style>
 </head>
 <body>
+    <canvas id="diary-fx-canvas"></canvas>
+    <audio id="diary-bg-audio" loop></audio>
 
     <!-- =================================================================
          MÀN HÌNH ĐĂNG NHẬP / ĐĂNG KÝ / GIÚP ĐỠ MỞ KHÓA
@@ -558,7 +577,7 @@
             </div>
         </header>
 
-        <!-- Thanh menu phân quyền: Admin thấy tab Admin + Tiêu hủy tất cả; Người dùng thường chỉ thấy nút tiêu hủy nhật ký cá nhân -->
+        <!-- Thanh menu phân quyền -->
         <nav class="nav-bar">
             <button id="nav-write" class="nav-btn active" onclick="switchTab('tab-write', this)">✍️ Tạo nhật ký</button>
             <button id="nav-admin" class="nav-btn hidden" onclick="switchTab('tab-admin', this)">
@@ -566,8 +585,9 @@
             </button>
             <button class="nav-btn" onclick="switchTab('tab-security', this)">🔐 Sao lưu</button>
             <button class="nav-btn" onclick="switchTab('tab-theme', this)">🎨 Giao diện</button>
+            <a class="nav-btn" href="./studio.html" target="_blank" rel="noopener">🎶 Studio giao diện &amp; nhạc</a>
+            <button id="btn-toggle-audio" class="nav-btn" onclick="toggleDiaryAudio()">🔊 Nhạc: Bật/Tắt</button>
             <button id="btn-destroy-mine" class="nav-btn danger-outline" onclick="destroyMyEntries()">🗑️ Tiêu hủy nhật ký của tôi</button>
-            <a class="nav-btn" href="./studio.html" target="_blank" rel="noopener">🎨 Studio giao diện &amp; nhạc</a>
             <button id="btn-destroy-all" class="nav-btn danger-outline hidden" onclick="destroyAllData()">🔥 Tiêu hủy tất cả</button>
         </nav>
 
@@ -596,7 +616,7 @@
             <button class="btn-primary" onclick="addEntry()">Lưu vào không gian chung</button>
         </section>
 
-        <!-- TAB 2: KHU VỰC ADMIN (Chỉ dành riêng cho tài khoản Admin) -->
+        <!-- TAB 2: KHU VỰC ADMIN -->
         <section id="tab-admin" class="card tab-panel hidden">
             <h2>Trung tâm quản trị Admin</h2>
 
@@ -717,6 +737,7 @@
            ================================================================= */
         const STORAGE_KEY = 'diary_two_souls_data_v1';
         const CONFIG_KEY = 'diary_two_souls_config_v5';
+        const STUDIO_KEY = 'diary_two_souls_studio_v1';
         const MAX_FAILED_ATTEMPTS = 3;
 
         function hashSecret(str) {
@@ -818,19 +839,13 @@
 
         function applyPermissionsUI() {
             const adminUser = isCurrentUserAdmin();
-            const adminNavBtn = document.getElementById('nav-admin');
-            const destroyAllBtn = document.getElementById('btn-destroy-all');
-            const destroyMineBtn = document.getElementById('btn-destroy-mine');
+            document.getElementById('nav-admin').classList.toggle('hidden', !adminUser);
+            document.getElementById('btn-destroy-all').classList.toggle('hidden', !adminUser);
+            document.getElementById('btn-destroy-mine').classList.toggle('hidden', adminUser);
 
-            adminNavBtn.classList.toggle('hidden', !adminUser);
-            destroyAllBtn.classList.toggle('hidden', !adminUser);
-            destroyMineBtn.classList.toggle('hidden', adminUser);
-
-            // Nếu đang ở tab Admin mà không phải Admin thì tự chuyển về tab Tạo nhật ký
             const adminPanel = document.getElementById('tab-admin');
             if (!adminUser && !adminPanel.classList.contains('hidden')) {
-                const writeBtn = document.getElementById('nav-write');
-                switchTab('tab-write', writeBtn);
+                switchTab('tab-write', document.getElementById('nav-write'));
             }
         }
 
@@ -942,17 +957,14 @@
                 alert('Vui lòng chọn tài khoản hợp lệ hoặc đăng ký tài khoản mới.');
                 return;
             }
-
             if (acc.status !== 'approved') {
                 refreshLoginStatusBanner();
                 return;
             }
-
             if (acc.locked) {
                 refreshLoginStatusBanner();
                 return;
             }
-
             if (!pass || !pin) {
                 alert('Vui lòng nhập đầy đủ cả Mật khẩu và Mã PIN cá nhân.');
                 return;
@@ -975,6 +987,7 @@
                     renderAdminAllPanels();
                 }
                 renderEntries();
+                applyStudioSettings();
             } else {
                 acc.failedAttempts += 1;
                 if (acc.failedAttempts >= MAX_FAILED_ATTEMPTS) {
@@ -1024,6 +1037,8 @@
 
         function logoutApp() {
             activeSessionAcc = null;
+            const audioEl = document.getElementById('diary-bg-audio');
+            if (audioEl) audioEl.pause();
             document.getElementById('main-app').classList.add('hidden');
             document.getElementById('auth-screen').classList.remove('hidden');
             switchAuthTab('login');
@@ -1117,7 +1132,6 @@
                 <strong>Thông báo Admin:</strong> Có <strong>${pendingRegs.length}</strong> tài khoản đăng ký mới chờ phê duyệt và <strong>${pendingUnlocks.length}</strong> yêu cầu mở khóa.
             `;
 
-            // 1. Quản lý tài khoản
             const manageBox = document.getElementById('admin-manage-list');
             manageBox.innerHTML = Object.values(config.accounts).map(acc => {
                 const lockBadge = acc.locked
@@ -1164,7 +1178,6 @@
                 }).join('');
             }
 
-            // 2. Xác thực tài khoản
             const verifyBox = document.getElementById('admin-verify-list');
             verifyBox.innerHTML = Object.values(config.accounts).map(acc => `
                 <div class="item-box" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -1178,7 +1191,6 @@
                 </div>
             `).join('');
 
-            // 3. Phê duyệt tài khoản
             const approveBox = document.getElementById('admin-approve-list');
             if (pendingRegs.length === 0) {
                 approveBox.innerHTML = `<div style="font-size: 0.86rem; color: var(--text-muted);">Hiện không có tài khoản mới nào đang chờ phê duyệt.</div>`;
@@ -1406,7 +1418,6 @@
             }
         }
 
-        // Xóa từng bài: chỉ tác giả bài viết hoặc Admin mới được xóa
         function destroySingleEntry(entryId) {
             const target = entries.find(e => e.id === entryId);
             if (!target) return;
@@ -1421,7 +1432,6 @@
             }
         }
 
-        // Người dùng thường chỉ tiêu hủy nhật ký do chính mình viết
         function destroyMyEntries() {
             if (!activeSessionAcc) return;
             const mineCount = entries.filter(e => e.authorRole === activeSessionAcc).length;
@@ -1437,7 +1447,6 @@
             }
         }
 
-        // Chỉ Admin mới được tiêu hủy toàn bộ
         function destroyAllData() {
             if (!isCurrentUserAdmin()) {
                 alert('Chỉ tài khoản Admin mới có quyền tiêu hủy tất cả.');
@@ -1577,42 +1586,136 @@
             }[tag]));
         }
 
+        /* =================================================================
+           ĐỒNG BỘ HIỆU ỨNG, HÌNH NỀN & NHẠC TỪ STUDIO.HTML
+           ================================================================= */
+        let diaryFxType = 'none';
+        let diaryFxDensity = 28;
+        let diaryParticles = [];
+        let diaryFxStarted = false;
+
+        function initDiaryParticles() {
+            const cvs = document.getElementById('diary-fx-canvas');
+            if (!cvs) return;
+            cvs.width = window.innerWidth;
+            cvs.height = window.innerHeight;
+            diaryParticles = [];
+            if (diaryFxType === 'none') return;
+            for (let i = 0; i < diaryFxDensity; i++) {
+                diaryParticles.push({
+                    x: Math.random() * cvs.width,
+                    y: Math.random() * cvs.height,
+                    r: diaryFxType === 'petals' ? 1.5 + Math.random() * 1.5 : 2 + Math.random() * 3,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: diaryFxType === 'petals' ? 1.2 + Math.random() * 1.8 : -0.3 - Math.random() * 0.5,
+                    alpha: 0.25 + Math.random() * 0.45
+                });
+            }
+        }
+
+        function renderDiaryParticles() {
+            const cvs = document.getElementById('diary-fx-canvas');
+            if (!cvs) return;
+            const ctx = cvs.getContext('2d');
+            ctx.clearRect(0, 0, cvs.width, cvs.height);
+            if (diaryFxType !== 'none') {
+                diaryParticles.forEach(pt => {
+                    pt.x += pt.vx;
+                    pt.y += pt.vy;
+                    if (pt.y < -10) pt.y = cvs.height + 10;
+                    if (pt.y > cvs.height + 10) pt.y = -10;
+                    if (pt.x < -10) pt.x = cvs.width + 10;
+                    if (pt.x > cvs.width + 10) pt.x = -10;
+
+                    ctx.beginPath();
+                    if (diaryFxType === 'petals') {
+                        ctx.moveTo(pt.x, pt.y);
+                        ctx.lineTo(pt.x + pt.vx * 2, pt.y + pt.r * 3);
+                        ctx.strokeStyle = `rgba(74, 144, 164, ${pt.alpha})`;
+                        ctx.lineWidth = 1.2;
+                        ctx.stroke();
+                    } else {
+                        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(110, 175, 196, ${pt.alpha})`;
+                        ctx.fill();
+                    }
+                });
+            }
+            requestAnimationFrame(renderDiaryParticles);
+        }
+
+        function toggleDiaryAudio() {
+            const audioEl = document.getElementById('diary-bg-audio');
+            if (!audioEl || !audioEl.src) {
+                alert('Hãy vào Studio giao diện & nhạc để thêm bài hát và bấm Lưu & Áp dụng trước nhé.');
+                return;
+            }
+            if (audioEl.paused) {
+                audioEl.play().catch(() => {});
+            } else {
+                audioEl.pause();
+            }
+        }
+
         function applyStudioSettings() {
-    const raw = localStorage.getItem('diary_two_souls_studio_v1');
-    if (!raw) return;
-    const s = JSON.parse(raw);
+            const raw = localStorage.getItem(STUDIO_KEY);
+            if (!raw) return;
+            const s = JSON.parse(raw);
 
-    const palettes = {
-        'default': { bg: '#f2f8fa', primary: '#4a90a4', border: '#d5e6ec' },
-        'mint': { bg: '#f1f8f6', primary: '#489681', border: '#cfe3dd' },
-        'twilight': { bg: '#eef3f8', primary: '#3d6b8c', border: '#cddbe7' }
-    };
-    const p = palettes[(s.theme || '').trim()] || palettes.default;
+            const palettes = {
+                'default': { bg: '#f2f8fa', primary: '#4a90a4', border: '#d5e6ec' },
+                'mint': { bg: '#f1f8f6', primary: '#489681', border: '#cfe3dd' },
+                'twilight': { bg: '#eef3f8', primary: '#3d6b8c', border: '#cddbe7' }
+            };
+            const p = palettes[(s.theme || '').trim()] || palettes.default;
 
-    document.documentElement.style.setProperty('--bg-main', p.bg);
-    document.documentElement.style.setProperty('--primary', p.primary);
-    document.documentElement.style.setProperty('--border-color', p.border);
-    if (s.radius) document.documentElement.style.setProperty('--radius', s.radius + 'px');
-    if (s.fontSize) document.documentElement.style.setProperty('--font-size-base', s.fontSize);
+            document.documentElement.style.setProperty('--bg-main', p.bg);
+            document.documentElement.style.setProperty('--primary', p.primary);
+            document.documentElement.style.setProperty('--border-color', p.border);
+            if (s.radius) document.documentElement.style.setProperty('--radius', s.radius + 'px');
+            if (s.fontSize) document.documentElement.style.setProperty('--font-size-base', s.fontSize);
 
-    if (s.bgImage) {
-        document.body.style.backgroundImage = `url("${s.bgImage}")`;
-        document.body.style.backgroundSize = 'cover';
-        document.body.style.backgroundPosition = 'center';
-        document.body.style.backgroundAttachment = 'fixed';
-    } else {
-        document.body.style.backgroundImage = 'none';
-    }
-}
+            if (s.bgImage) {
+                document.body.style.backgroundImage = `url("${s.bgImage}")`;
+                document.body.style.backgroundSize = 'cover';
+                document.body.style.backgroundPosition = 'center';
+                document.body.style.backgroundAttachment = 'fixed';
+            } else {
+                document.body.style.backgroundImage = 'none';
+            }
 
-window.onload = () => {
-    initApp();
-    applyStudioSettings();
-};
-if ('BroadcastChannel' in window) {
-    const ch = new BroadcastChannel('diary_studio_sync');
-    ch.onmessage = () => applyStudioSettings();
-};
+            diaryFxType = s.fxType || 'none';
+            diaryFxDensity = Number(s.fxDensity) || 28;
+            initDiaryParticles();
+            if (!diaryFxStarted) {
+                diaryFxStarted = true;
+                renderDiaryParticles();
+            }
+
+            const audioEl = document.getElementById('diary-bg-audio');
+            if (audioEl && activeSessionAcc) {
+                audioEl.volume = Math.min(1, (Number(s.audioVolume ?? 57)) / 100);
+                if (s.audioMode === 'playlist' && Array.isArray(s.playlist) && s.playlist.length > 0) {
+                    const track = s.playlist[s.activeTrackIndex] || s.playlist[0];
+                    if (track && track.url && !track.isLocal) {
+                        if (audioEl.src !== track.url) audioEl.src = track.url;
+                        audioEl.play().catch(() => {});
+                    }
+                } else {
+                    audioEl.pause();
+                }
+            }
+        }
+
+        window.addEventListener('resize', initDiaryParticles);
+        window.onload = () => {
+            initApp();
+            applyStudioSettings();
+        };
+        if ('BroadcastChannel' in window) {
+            const ch = new BroadcastChannel('diary_studio_sync');
+            ch.onmessage = () => applyStudioSettings();
+        }
     </script>
 </body>
 </html>
