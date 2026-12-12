@@ -567,6 +567,7 @@
             <button class="nav-btn" onclick="switchTab('tab-security', this)">🔐 Sao lưu</button>
             <button class="nav-btn" onclick="switchTab('tab-theme', this)">🎨 Giao diện</button>
             <button id="btn-destroy-mine" class="nav-btn danger-outline" onclick="destroyMyEntries()">🗑️ Tiêu hủy nhật ký của tôi</button>
+            <a class="nav-btn" href="./studio.html" target="_blank" rel="noopener">🎨 Studio giao diện &amp; nhạc</a>
             <button id="btn-destroy-all" class="nav-btn danger-outline hidden" onclick="destroyAllData()">🔥 Tiêu hủy tất cả</button>
         </nav>
 
@@ -1576,7 +1577,42 @@
             }[tag]));
         }
 
-        window.onload = initApp;
+        function applyStudioSettings() {
+    const raw = localStorage.getItem('diary_two_souls_studio_v1');
+    if (!raw) return;
+    const s = JSON.parse(raw);
+
+    const palettes = {
+        'default': { bg: '#f2f8fa', primary: '#4a90a4', border: '#d5e6ec' },
+        'mint': { bg: '#f1f8f6', primary: '#489681', border: '#cfe3dd' },
+        'twilight': { bg: '#eef3f8', primary: '#3d6b8c', border: '#cddbe7' }
+    };
+    const p = palettes[(s.theme || '').trim()] || palettes.default;
+
+    document.documentElement.style.setProperty('--bg-main', p.bg);
+    document.documentElement.style.setProperty('--primary', p.primary);
+    document.documentElement.style.setProperty('--border-color', p.border);
+    if (s.radius) document.documentElement.style.setProperty('--radius', s.radius + 'px');
+    if (s.fontSize) document.documentElement.style.setProperty('--font-size-base', s.fontSize);
+
+    if (s.bgImage) {
+        document.body.style.backgroundImage = `url("${s.bgImage}")`;
+        document.body.style.backgroundSize = 'cover';
+        document.body.style.backgroundPosition = 'center';
+        document.body.style.backgroundAttachment = 'fixed';
+    } else {
+        document.body.style.backgroundImage = 'none';
+    }
+}
+
+window.onload = () => {
+    initApp();
+    applyStudioSettings();
+};
+if ('BroadcastChannel' in window) {
+    const ch = new BroadcastChannel('diary_studio_sync');
+    ch.onmessage = () => applyStudioSettings();
+};
     </script>
 </body>
 </html>
